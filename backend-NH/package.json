@@ -1,0 +1,30 @@
+{
+  "name": "nuevo-horizonte-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.js",
+    "db:seed:cuentas": "node prisma/seed-cuentas.js",
+    "admin:inicial": "node prisma/primer-admin.js",
+    "test:integration": "TEST_PORTAL=1 node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "@prisma/client": "7.8.0",
+    "@prisma/adapter-mariadb": "7.8.0",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "jsonwebtoken": "^9.0.3",
+    "dotenv": "^17.4.2",
+    "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "prisma": "7.8.0",
+    "nodemon": "^3.1.14"
+  }
+}

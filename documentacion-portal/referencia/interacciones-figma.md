@@ -1,0 +1,361 @@
+# Interacciones de Figma
+
+Scope 0:1 "Prototipo · Nuevo Horizonte"
+
+Interactions (356/356):
+- interaction 4:126 @ node 4:121 "Botón / Matricúlate ahora" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 4:129 @ node 4:127 "Botón / Ver ciclos y horarios" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 4:168 @ node 4:163 "Botón / Elegir mi grupo" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 4:253 @ node 4:248 "Botón / Ver toda la oferta" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 4:555 @ node 4:528 "Ciclo / Ciclo Anual 2027" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:583 @ node 4:556 "Ciclo / Ciclo Semestral 2027-I" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:612 @ node 4:584 "Ciclo / Ciclo Intensivo Verano" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:640 @ node 4:613 "Ciclo / Ciclo Repaso Admisión" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 20:21 @ node 20:20 "Ciclos" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:23 @ node 20:22 "Sedes" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:25 @ node 20:24 "Concurso de becas" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:27 @ node 20:26 "Clases compartidas" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:30 @ node 20:29 "Matrícula en línea" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:32 @ node 20:31 "Intranet" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:34 @ node 20:33 "Contacto e informes" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:63 @ node 20:58 "Grupo" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:3242 @ node 20:3237 "Botón / Ver sedes y mapa" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:3333 @ node 20:3243 "Sede / Sede Central" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:3334 @ node 20:3267 "Sede / Sede Juliaca" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:3335 @ node 20:3291 "Sede / Sede Bellavista" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:77 @ node 20:76 "Ciclos" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:79 @ node 20:78 "Sedes" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:83 @ node 20:80 "Becas" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:85 @ node 20:84 "Clases" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:87 @ node 20:86 "Contacto" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:98 @ node 20:88 "Botón / Matricúlate" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:99 @ node 20:93 "Botón / Intranet" | top-level 4:3 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:678 @ node 4:677 "Inicio" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:793 @ node 4:791 "Botón / Ver detalle" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:796 @ node 4:794 "Botón / Matricularme" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:840 @ node 4:838 "Botón / Ver detalle" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:843 @ node 4:841 "Botón / Matricularme" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:888 @ node 4:886 "Botón / Ver detalle" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 4:891 @ node 4:889 "Botón / Matricularme" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:933 @ node 4:931 "Botón / Ver detalle" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:5
+- interaction 20:117 @ node 20:116 "Sedes" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:119 @ node 20:118 "Concurso de becas" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:121 @ node 20:120 "Clases compartidas" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:124 @ node 20:123 "Matrícula en línea" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:126 @ node 20:125 "Intranet" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:128 @ node 20:127 "Contacto e informes" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:157 @ node 20:152 "Grupo" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:168 @ node 20:160 "Logo Nuevo Horizonte" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:170 @ node 20:169 "Inicio" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:174 @ node 20:173 "Sedes" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:178 @ node 20:175 "Becas" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:180 @ node 20:179 "Clases" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:182 @ node 20:181 "Contacto" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:193 @ node 20:183 "Botón / Matricúlate" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:194 @ node 20:188 "Botón / Intranet" | top-level 4:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:1066 @ node 4:1065 "Inicio" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1070 @ node 4:1069 "Oferta académica" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 4:1137 @ node 4:1132 "Botón / Matricularme en este ciclo" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:211 @ node 20:210 "Ciclos" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:213 @ node 20:212 "Sedes" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:215 @ node 20:214 "Concurso de becas" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:217 @ node 20:216 "Clases compartidas" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:220 @ node 20:219 "Matrícula en línea" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:222 @ node 20:221 "Intranet" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:224 @ node 20:223 "Contacto e informes" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:253 @ node 20:248 "Grupo" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:264 @ node 20:256 "Logo Nuevo Horizonte" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:266 @ node 20:265 "Inicio" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:269 @ node 20:267 "Ciclos" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:271 @ node 20:270 "Sedes" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:275 @ node 20:272 "Becas" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:277 @ node 20:276 "Clases" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:279 @ node 20:278 "Contacto" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:290 @ node 20:280 "Botón / Matricúlate" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:291 @ node 20:285 "Botón / Intranet" | top-level 4:5 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:1407 @ node 4:1399 "Logo Nuevo Horizonte" | top-level 4:6 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1432 @ node 4:1427 "Grupo" | top-level 4:6 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1436 @ node 4:1433 "Grupo" | top-level 4:6 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 4:1517 @ node 4:1512 "Botón / Crear cuenta" | top-level 4:6 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 4:1531 @ node 4:1523 "Logo Nuevo Horizonte" | top-level 4:7 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1556 @ node 4:1551 "Grupo" | top-level 4:7 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1602 @ node 4:1596 "Botón / Ingresar" | top-level 4:7 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 4:1609 @ node 4:1606 "Grupo" | top-level 4:7 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:317 @ node 20:311 "Menú / Matrícula" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:325 @ node 20:318 "Menú / Mi horario" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:331 @ node 20:326 "Menú / Oferta académica" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:337 @ node 20:332 "Menú / Mi perfil" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:352 @ node 20:347 "Cerrar sesión" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:1756 @ node 4:1751 "Botón / Iniciar matrícula" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 4:1759 @ node 4:1757 "Botón / Ver oferta académica" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 4:1800 @ node 4:1799 "Editar" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 4:1812 @ node 4:1811 "Ver toda la oferta" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 4:1825 @ node 4:1823 "Botón / Matricularme" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 4:1838 @ node 4:1836 "Botón / Matricularme" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 4:1852 @ node 4:1850 "Botón / Matricularme" | top-level 4:8 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:363 @ node 20:355 "Logo Nuevo Horizonte" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:369 @ node 20:364 "Menú / Mi panel" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:383 @ node 20:376 "Menú / Mi horario" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:389 @ node 20:384 "Menú / Oferta académica" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:395 @ node 20:390 "Menú / Mi perfil" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:410 @ node 20:405 "Cerrar sesión" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:2076 @ node 4:2071 "Botón / Continuar: elegir grupo" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:10
+- interaction 4:2082 @ node 4:2077 "Botón / Volver a mi panel" | top-level 4:9 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:421 @ node 20:413 "Logo Nuevo Horizonte" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:427 @ node 20:422 "Menú / Mi panel" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:434 @ node 20:428 "Menú / Matrícula" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:442 @ node 20:435 "Menú / Mi horario" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:448 @ node 20:443 "Menú / Oferta académica" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:454 @ node 20:449 "Menú / Mi perfil" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:469 @ node 20:464 "Cerrar sesión" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:2348 @ node 4:2343 "Botón / Continuar: confirmar" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:11
+- interaction 4:2354 @ node 4:2349 "Botón / Atrás" | top-level 4:10 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:480 @ node 20:472 "Logo Nuevo Horizonte" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:486 @ node 20:481 "Menú / Mi panel" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:493 @ node 20:487 "Menú / Matrícula" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:501 @ node 20:494 "Menú / Mi horario" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:507 @ node 20:502 "Menú / Oferta académica" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:513 @ node 20:508 "Menú / Mi perfil" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:528 @ node 20:523 "Cerrar sesión" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:2433 @ node 4:2432 "Editar" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 4:2447 @ node 4:2446 "Cambiar" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 4:2518 @ node 4:2514 "Botón / Confirmar matrícula" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:12
+- interaction 4:2524 @ node 4:2519 "Botón / Atrás" | top-level 4:11 | ON_CLICK -> NAVIGATE_TO 4:10
+- interaction 20:539 @ node 20:531 "Logo Nuevo Horizonte" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:545 @ node 20:540 "Menú / Mi panel" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:552 @ node 20:546 "Menú / Matrícula" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:560 @ node 20:553 "Menú / Mi horario" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:566 @ node 20:561 "Menú / Oferta académica" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:572 @ node 20:567 "Menú / Mi perfil" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:587 @ node 20:582 "Cerrar sesión" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1151 @ node 4:2716 "Botón / Ir a mi panel" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 4:2727 @ node 4:2722 "Botón / Volver al inicio" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:1253 @ node 31:1248 "Botón / Pagar matrícula · S/ 50.00" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:1254 @ node 4:2732 "Paga tu matrícula" | top-level 4:12 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 20:598 @ node 20:590 "Logo Nuevo Horizonte" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:604 @ node 20:599 "Menú / Mi panel" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:611 @ node 20:605 "Menú / Matrícula" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:619 @ node 20:612 "Menú / Mi horario" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 20:625 @ node 20:620 "Menú / Oferta académica" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:645 @ node 20:640 "Cerrar sesión" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:2904 @ node 4:2900 "Botón / Guardar cambios" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 4:2907 @ node 4:2905 "Botón / Cancelar" | top-level 4:13 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 70:2 @ node 20:647 "Logo Nuevo Horizonte" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:671 @ node 20:664 "Menú / Estudiantes" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:677 @ node 20:672 "Menú / Ciclos y cursos" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:683 @ node 20:678 "Menú / Horarios y vacantes" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:690 @ node 20:684 "Menú / Matrículas" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:706 @ node 20:692 "Menú / Sedes y aulas" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:715 @ node 20:707 "Menú / Informes y reportes" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:722 @ node 20:717 "Ver sitio público" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:2999 @ node 4:2994 "Botón / Registrar matrícula" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 4:3042 @ node 4:3041 "Ver horarios" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 4:3078 @ node 4:3077 "Ver todas" | top-level 4:15 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 70:3 @ node 20:731 "Logo Nuevo Horizonte" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:747 @ node 20:740 "Menú / Dashboard" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:761 @ node 20:756 "Menú / Ciclos y cursos" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:767 @ node 20:762 "Menú / Horarios y vacantes" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:774 @ node 20:768 "Menú / Matrículas" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:790 @ node 20:776 "Menú / Sedes y aulas" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:799 @ node 20:791 "Menú / Informes y reportes" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:806 @ node 20:801 "Ver sitio público" | top-level 4:16 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:831 @ node 20:824 "Menú / Dashboard" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:839 @ node 20:832 "Menú / Estudiantes" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:851 @ node 20:846 "Menú / Horarios y vacantes" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:858 @ node 20:852 "Menú / Matrículas" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:874 @ node 20:860 "Menú / Sedes y aulas" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:883 @ node 20:875 "Menú / Informes y reportes" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:890 @ node 20:885 "Ver sitio público" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:3499 @ node 4:3494 "Botón / Nuevo ciclo" | top-level 4:17 | ON_CLICK -> NAVIGATE_TO 4:18
+- interaction 20:915 @ node 20:908 "Menú / Dashboard" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:923 @ node 20:916 "Menú / Estudiantes" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:930 @ node 20:924 "Menú / Ciclos y cursos" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:936 @ node 20:931 "Menú / Horarios y vacantes" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:943 @ node 20:937 "Menú / Matrículas" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:959 @ node 20:945 "Menú / Sedes y aulas" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:968 @ node 20:960 "Menú / Informes y reportes" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:975 @ node 20:970 "Ver sitio público" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 4:3963 @ node 4:3962 "Fondo oscuro (overlay)" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 4:3975 @ node 4:3971 "Cerrar" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 4:4059 @ node 4:4055 "Botón / Guardar ciclo" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 4:4062 @ node 4:4060 "Botón / Cancelar" | top-level 4:18 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 70:4 @ node 20:984 "Logo Nuevo Horizonte" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1000 @ node 20:993 "Menú / Dashboard" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:1008 @ node 20:1001 "Menú / Estudiantes" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:1014 @ node 20:1009 "Menú / Ciclos y cursos" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:1027 @ node 20:1021 "Menú / Matrículas" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:1043 @ node 20:1029 "Menú / Sedes y aulas" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:1052 @ node 20:1044 "Menú / Informes y reportes" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:1059 @ node 20:1054 "Ver sitio público" | top-level 4:19 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 70:7 @ node 20:1068 "Logo Nuevo Horizonte" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1084 @ node 20:1077 "Menú / Dashboard" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:1092 @ node 20:1085 "Menú / Estudiantes" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:1098 @ node 20:1093 "Menú / Ciclos y cursos" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:1104 @ node 20:1099 "Menú / Horarios y vacantes" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:1127 @ node 20:1113 "Menú / Sedes y aulas" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:1136 @ node 20:1128 "Menú / Informes y reportes" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:1143 @ node 20:1138 "Ver sitio público" | top-level 4:20 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1156 @ node 20:1155 "Inicio" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1198 @ node 20:1196 "Botón / Ver ciclos" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1233 @ node 20:1231 "Botón / Ver ciclos" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1268 @ node 20:1266 "Botón / Ver ciclos" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1345 @ node 20:1344 "Ciclos" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1348 @ node 20:1347 "Concurso de becas" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:1350 @ node 20:1349 "Clases compartidas" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:1353 @ node 20:1352 "Matrícula en línea" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1355 @ node 20:1354 "Intranet" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:1357 @ node 20:1356 "Contacto e informes" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1386 @ node 20:1381 "Grupo" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1397 @ node 20:1389 "Logo Nuevo Horizonte" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1399 @ node 20:1398 "Inicio" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1401 @ node 20:1400 "Ciclos" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1407 @ node 20:1404 "Becas" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:1409 @ node 20:1408 "Clases" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:1411 @ node 20:1410 "Contacto" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1422 @ node 20:1412 "Botón / Matricúlate" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1423 @ node 20:1417 "Botón / Intranet" | top-level 20:2 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:1433 @ node 20:1432 "Inicio" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1702 @ node 20:1467 "Botón / Inscribirme gratis" | top-level 20:3 | ON_CLICK -> SCROLL_TO 20:1562
+- interaction 20:1606 @ node 20:1601 "Botón / Enviar inscripción" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1619 @ node 20:1618 "Ciclos" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1621 @ node 20:1620 "Sedes" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:1624 @ node 20:1623 "Clases compartidas" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:1627 @ node 20:1626 "Matrícula en línea" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1629 @ node 20:1628 "Intranet" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:1631 @ node 20:1630 "Contacto e informes" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1660 @ node 20:1655 "Grupo" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1671 @ node 20:1663 "Logo Nuevo Horizonte" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1673 @ node 20:1672 "Inicio" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1675 @ node 20:1674 "Ciclos" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1677 @ node 20:1676 "Sedes" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:1683 @ node 20:1682 "Clases" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:1685 @ node 20:1684 "Contacto" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1696 @ node 20:1686 "Botón / Matricúlate" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1697 @ node 20:1691 "Botón / Intranet" | top-level 20:3 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:1707 @ node 20:1706 "Inicio" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:1934 @ node 20:1929 "Botón / Matricúlate ahora" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1947 @ node 20:1946 "Ciclos" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:1949 @ node 20:1948 "Sedes" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:1951 @ node 20:1950 "Concurso de becas" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:1955 @ node 20:1954 "Matrícula en línea" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:1957 @ node 20:1956 "Intranet" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:1959 @ node 20:1958 "Contacto e informes" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1988 @ node 20:1983 "Grupo" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:1999 @ node 20:1991 "Logo Nuevo Horizonte" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2001 @ node 20:2000 "Inicio" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2003 @ node 20:2002 "Ciclos" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:2005 @ node 20:2004 "Sedes" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:2009 @ node 20:2006 "Becas" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:2013 @ node 20:2012 "Contacto" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 20:5
+- interaction 20:2024 @ node 20:2014 "Botón / Matricúlate" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:2025 @ node 20:2019 "Botón / Intranet" | top-level 20:4 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:2034 @ node 20:2033 "Inicio" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2163 @ node 20:2162 "Ciclos" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:2165 @ node 20:2164 "Sedes" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:2167 @ node 20:2166 "Concurso de becas" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:2169 @ node 20:2168 "Clases compartidas" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:2172 @ node 20:2171 "Matrícula en línea" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:2174 @ node 20:2173 "Intranet" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:2214 @ node 20:2206 "Logo Nuevo Horizonte" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2216 @ node 20:2215 "Inicio" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2218 @ node 20:2217 "Ciclos" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:2220 @ node 20:2219 "Sedes" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:2
+- interaction 20:2224 @ node 20:2221 "Becas" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:3
+- interaction 20:2226 @ node 20:2225 "Clases" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 20:2239 @ node 20:2229 "Botón / Matricúlate" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:6
+- interaction 20:2240 @ node 20:2234 "Botón / Intranet" | top-level 20:5 | ON_CLICK -> NAVIGATE_TO 4:7
+- interaction 20:2254 @ node 20:2246 "Logo Nuevo Horizonte" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:2260 @ node 20:2255 "Menú / Mi panel" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 20:2267 @ node 20:2261 "Menú / Matrícula" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 20:2280 @ node 20:2275 "Menú / Oferta académica" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 20:2286 @ node 20:2281 "Menú / Mi perfil" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 20:2301 @ node 20:2296 "Cerrar sesión" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2321 @ node 20:2308 "Botón / Ver constancia" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 4:12
+- interaction 31:1256 @ node 20:2489 "Pago pendiente" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 20:2526 @ node 20:2524 "Clase compartida nueva" | top-level 20:6 | ON_CLICK -> NAVIGATE_TO 20:4
+- interaction 70:6 @ node 20:2528 "Logo Nuevo Horizonte" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2544 @ node 20:2537 "Menú / Dashboard" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:2552 @ node 20:2545 "Menú / Estudiantes" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:2558 @ node 20:2553 "Menú / Ciclos y cursos" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:2564 @ node 20:2559 "Menú / Horarios y vacantes" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:2571 @ node 20:2565 "Menú / Matrículas" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:2596 @ node 20:2588 "Menú / Informes y reportes" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 20:8
+- interaction 20:2603 @ node 20:2598 "Ver sitio público" | top-level 20:7 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 70:5 @ node 20:2886 "Logo Nuevo Horizonte" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 20:2902 @ node 20:2895 "Menú / Dashboard" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:15
+- interaction 20:2910 @ node 20:2903 "Menú / Estudiantes" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:16
+- interaction 20:2916 @ node 20:2911 "Menú / Ciclos y cursos" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:17
+- interaction 20:2922 @ node 20:2917 "Menú / Horarios y vacantes" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:19
+- interaction 20:2929 @ node 20:2923 "Menú / Matrículas" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:20
+- interaction 20:2945 @ node 20:2931 "Menú / Sedes y aulas" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 20:7
+- interaction 20:2961 @ node 20:2956 "Ver sitio público" | top-level 20:8 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:61 @ node 31:53 "Logo Nuevo Horizonte" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:67 @ node 31:62 "Menú / Mi panel" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:74 @ node 31:68 "Menú / Matrícula" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:82 @ node 31:75 "Menú / Mi horario" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:88 @ node 31:83 "Menú / Oferta académica" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:94 @ node 31:89 "Menú / Mi perfil" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:109 @ node 31:104 "Cerrar sesión" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:115 @ node 31:110 "Grupo" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:132 @ node 31:119 "Método / Yape" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 31:45
+- interaction 31:150 @ node 31:133 "Método / Transferencia bancaria" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 31:46
+- interaction 31:173 @ node 31:151 "Método / PagoEfectivo" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 31:47
+- interaction 31:188 @ node 31:174 "Método / Pago en caja" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 31:48
+- interaction 31:200 @ node 31:195 "Botón / Continuar con Yape" | top-level 31:44 | ON_CLICK -> NAVIGATE_TO 31:45
+- interaction 31:234 @ node 31:226 "Logo Nuevo Horizonte" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:240 @ node 31:235 "Menú / Mi panel" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:247 @ node 31:241 "Menú / Matrícula" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:255 @ node 31:248 "Menú / Mi horario" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:261 @ node 31:256 "Menú / Oferta académica" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:267 @ node 31:262 "Menú / Mi perfil" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:282 @ node 31:277 "Cerrar sesión" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:288 @ node 31:283 "Grupo" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:344 @ node 31:339 "Botón / Pagar S/ 50.00 con Yape" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 31:49
+- interaction 31:400 @ node 31:394 "Cambiar" | top-level 31:45 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:411 @ node 31:403 "Logo Nuevo Horizonte" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:417 @ node 31:412 "Menú / Mi panel" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:424 @ node 31:418 "Menú / Matrícula" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:432 @ node 31:425 "Menú / Mi horario" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:438 @ node 31:433 "Menú / Oferta académica" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:444 @ node 31:439 "Menú / Mi perfil" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:459 @ node 31:454 "Cerrar sesión" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:465 @ node 31:460 "Grupo" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:583 @ node 31:578 "Botón / Enviar comprobante" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 31:50
+- interaction 31:629 @ node 31:613 "Cambiar" | top-level 31:46 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:630 @ node 31:621 "Logo Nuevo Horizonte" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:636 @ node 31:631 "Menú / Mi panel" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:643 @ node 31:637 "Menú / Matrícula" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:651 @ node 31:644 "Menú / Mi horario" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:657 @ node 31:652 "Menú / Oferta académica" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:663 @ node 31:658 "Menú / Mi perfil" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:678 @ node 31:673 "Cerrar sesión" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:684 @ node 31:679 "Grupo" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:765 @ node 31:760 "Botón / Volver a mi panel" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:817 @ node 31:801 "Cambiar" | top-level 31:47 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:818 @ node 31:809 "Logo Nuevo Horizonte" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:824 @ node 31:819 "Menú / Mi panel" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:831 @ node 31:825 "Menú / Matrícula" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:839 @ node 31:832 "Menú / Mi horario" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:845 @ node 31:840 "Menú / Oferta académica" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:851 @ node 31:846 "Menú / Mi perfil" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:866 @ node 31:861 "Cerrar sesión" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:872 @ node 31:867 "Grupo" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:1005 @ node 31:1000 "Botón / Volver a mi panel" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:1039 @ node 31:1033 "Cambiar" | top-level 31:48 | ON_CLICK -> NAVIGATE_TO 31:44
+- interaction 31:1050 @ node 31:1042 "Logo Nuevo Horizonte" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:1056 @ node 31:1051 "Menú / Mi panel" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:1063 @ node 31:1057 "Menú / Matrícula" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:1071 @ node 31:1064 "Menú / Mi horario" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:1077 @ node 31:1072 "Menú / Oferta académica" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:1083 @ node 31:1078 "Menú / Mi perfil" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:1098 @ node 31:1093 "Cerrar sesión" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:1142 @ node 31:1137 "Botón / Ir a mi panel" | top-level 31:49 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:1153 @ node 31:1145 "Logo Nuevo Horizonte" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:1159 @ node 31:1154 "Menú / Mi panel" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:8
+- interaction 31:1166 @ node 31:1160 "Menú / Matrícula" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:9
+- interaction 31:1174 @ node 31:1167 "Menú / Mi horario" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 20:6
+- interaction 31:1180 @ node 31:1175 "Menú / Oferta académica" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:4
+- interaction 31:1186 @ node 31:1181 "Menú / Mi perfil" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:13
+- interaction 31:1201 @ node 31:1196 "Cerrar sesión" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 4:3
+- interaction 31:1241 @ node 31:1235 "Botón / Corregir comprobante" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 31:46
+- interaction 31:1247 @ node 31:1242 "Botón / Ir a mi panel" | top-level 31:50 | ON_CLICK -> NAVIGATE_TO 20:6

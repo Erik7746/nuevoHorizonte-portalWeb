@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Isotipo">
+<rect width="38" height="38" rx="10" fill="#0E1F47"/>
+<path id="Sol" d="M9 21C9 19.6868 9.25866 18.3864 9.76121 17.1732C10.2638 15.9599 11.0003 14.8575 11.9289 13.9289C12.8575 13.0003 13.9599 12.2638 15.1732 11.7612C16.3864 11.2587 17.6868 11 19 11C20.3132 11 21.6136 11.2587 22.8268 11.7612C24.0401 12.2638 25.1425 13.0003 26.0711 13.9289C26.9997 14.8575 27.7362 15.9599 28.2388 17.1732C28.7413 18.3864 29 19.6868 29 21L19 21L9 21Z" fill="#F59E0B"/>
+<rect id="Horizonte" x="6" y="21" width="26" height="2.5" rx="1.25" fill="white"/>
+<rect id="Horizonte 2" x="11" y="26" width="16" height="2" rx="1" fill="white" fill-opacity="0.55"/>
+</g>
+</svg>

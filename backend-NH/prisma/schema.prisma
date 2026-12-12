@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ADMINISTRADOR
+  PERSONAL_ADMINISTRATIVO
+  COORDINADOR_ACADEMICO
+  DOCENTE
+  ESTUDIANTE
+}
+
+enum EnrollmentState {
+  RESERVADA
+  CONFIRMADA
+  VENCIDA
+  ANULADA
+}
+
+model User {
+  id            String   @id @default(uuid()) @db.Char(36)
+  role          Role     @default(ESTUDIANTE)
+  email         String   @unique @db.VarChar(254)
+  dni           String?  @unique @db.Char(8)
+  name          String
+  surname       String
+  passwordHash  String
+  phone         String?
+  birthday      DateTime? @db.Date
+  school        String?
+  guardianName  String?
+  guardianEmail String? @db.VarChar(254)
+  guardianPhone String?
+  guardianRelation String?
+  guardianApprovedAt DateTime?
+  verifiedAt    DateTime?
+  acceptedTerms String?
+  createdAt     DateTime @default(now())
+  enabled       Boolean  @default(true)
+  sessions      Session[]
+  tokens        ActionToken[]
+  scopes        StaffScope[]
+  teaching      StudyGroup[]
+  reservations  Enrollment[]
+  drafts        Draft[]
+}
+
+model Session {
+  id       String   @id @default(uuid()) @db.Char(36)
+  userId   String   @db.Char(36)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires  DateTime
+  lastSeen DateTime @default(now())
+  remember Boolean
+}
+
+model ActionToken {
+  digest   String   @id @db.Char(64)
+  userId   String   @db.Char(36)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose  String
+  expires  DateTime
+  usedAt   DateTime?
+  @@index([userId, purpose])
+}
+
+model Campus {
+  id        String @id
+  name      String
+  address   String
+  hours     String
+  main      Boolean @default(false)
+  groups    StudyGroup[]
+  inquiries Inquiry[]
+  scopes    StaffScope[]
+}
+
+model StaffScope {
+  userId   String @db.Char(36)
+  campusId String
+  user     User   @relation(fields: [userId], references: [id])
+  campus   Campus @relation(fields: [campusId], references: [id])
+  @@id([userId, campusId])
+}
+
+model Cycle {
+  slug       String @id
+  name       String
+  period     String
+  summary    String
+  weeks      Int
+  start      DateTime @db.Date
+  end        DateTime @db.Date
+  opens      DateTime
+  closes     DateTime
+  tuition    Decimal @db.Decimal(10,2)
+  priceUnit  String
+  fee        Decimal @db.Decimal(10,2)
+  areas      Json
+  courses    Json
+  universities Json
+  published  Boolean @default(false)
+  rank       Int
+  groups     StudyGroup[]
+}
+
+model StudyGroup {
+  id       Int @id @default(autoincrement())
+  cycleId  String
+  campusId String
+  teacherId String? @db.Char(36)
+  cycle    Cycle @relation(fields: [cycleId], references: [slug])
+  campus   Campus @relation(fields: [campusId], references: [id])
+  teacher  User? @relation(fields: [teacherId], references: [id])
+  name     String
+  shift    String
+  room     String
+  days     Json
+  fromMin  Int
+  untilMin Int
+  capacity Int
+  roomCapacity Int
+  reservations Enrollment[]
+  @@unique([cycleId, campusId, name])
+}
+
+model Inquiry {
+  id       String @id @default(uuid()) @db.Char(36)
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  cycle    String?
+  name     String
+  phone    String
+  email    String @db.VarChar(254)
+  message  String @db.Text
+  consentAt DateTime @default(now())
+  state    String @default("NUEVA")
+  createdAt DateTime @default(now())
+  @@index([campusId, createdAt])
+}
+
+model Draft {
+  userId String @db.Char(36)
+  user   User @relation(fields:[userId], references:[id])
+  period String
+  choice Json
+  @@id([userId, period])
+}
+
+model Enrollment {
+  id        String @id @default(uuid()) @db.Char(36)
+  userId    String @db.Char(36)
+  user      User @relation(fields: [userId], references: [id])
+  period    String
+  activePeriod String?
+  groupId   Int
+  group     StudyGroup @relation(fields: [groupId], references: [id])
+  area      String
+  career    String?
+  university String?
+  state     EnrollmentState @default(RESERVADA)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  termsVersion String
+  requestKey String @db.VarChar(80)
+  requestHash String @db.Char(64)
+  payment   Payment?
+  @@unique([userId, activePeriod])
+  @@unique([userId, requestKey])
+  @@index([groupId, state, expiresAt])
+}
+
+model Payment {
+  id           Int @id @default(autoincrement())
+  enrollmentId String @unique @db.Char(36)
+  enrollment   Enrollment @relation(fields:[enrollmentId], references:[id])
+  amount       Decimal @db.Decimal(10,2)
+  currency     String @default("PEN")
+  state        String @default("PENDIENTE")
+}
