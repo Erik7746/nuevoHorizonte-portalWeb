@@ -50,6 +50,7 @@ model User {
   tokens        ActionToken[]
   scopes        StaffScope[]
   teaching      StudyGroup[]
+  courseLinks   CourseTeacher[]
   scheduleBlocks ScheduleBlock[]
   reservations  Enrollment[]
   drafts        Draft[]
@@ -149,9 +150,20 @@ model Course {
   name     String
   active   Boolean @default(true)
   cycleLinks CycleCourse[]
+  teacherLinks CourseTeacher[]
   schedules ScheduleBlock[]
 
   @@unique([campusId, name])
+}
+
+model CourseTeacher {
+  courseId  Int
+  teacherId String @db.Char(36)
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacher   User @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, teacherId])
+  @@index([teacherId])
 }
 
 model CycleCourse {

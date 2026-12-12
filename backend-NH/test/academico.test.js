@@ -104,14 +104,33 @@ test(
     assert.deepEqual(empty.campuses.map(({ id }) => id), [campusId]);
     assert.deepEqual(empty.groups, []);
 
-    const courseBody = { campusId, name: "Álgebra QA", active: true };
+    const courseBody = {
+      campusId,
+      name: "Álgebra QA",
+      active: true,
+      teacherIds: [teacher.id, otherTeacher.id],
+    };
+    await expect(422, "POST", academic + "/cursos", token, {
+      ...courseBody,
+      teacherIds: [office.id],
+    });
     const course = await expect(201, "POST", academic + "/cursos", token, courseBody);
-    const editedCourse = { ...courseBody, name: "Álgebra aplicada QA" };
+    assert.deepEqual(new Set(course.teacherIds), new Set(courseBody.teacherIds));
+    const editedCourse = { campusId, name: "Álgebra aplicada QA", active: true };
     await expect(200, "PATCH", `${academic}/cursos/${course.id}`, token, editedCourse);
     const secondCourse = await expect(201, "POST", academic + "/cursos", token, {
       ...courseBody,
       name: "Geometría QA",
+      teacherIds: [],
     });
+    const secondCoursePath = `${academic}/cursos/${secondCourse.id}`;
+    const updatedSecondCourse = await expect(200, "PATCH", secondCoursePath, token, {
+      campusId,
+      name: "Geometría QA",
+      active: true,
+      teacherIds: [otherTeacher.id],
+    });
+    assert.deepEqual(updatedSecondCourse.teacherIds, [otherTeacher.id]);
     await expect(403, "POST", academic + "/cursos", otherToken, courseBody);
     await expect(404, "PATCH", `${academic}/cursos/${course.id}`, otherToken, editedCourse);
 
@@ -155,6 +174,10 @@ test(
     const firstBlock = { courseId: course.id, roomId: room.id, teacherId: teacher.id, days: [1, 3], fromMin: 480, untilMin: 540 };
     const secondBlock = { courseId: secondCourse.id, roomId: secondRoom.id, teacherId: otherTeacher.id, days: [1, 3], fromMin: 540, untilMin: 600 };
     const groupBody = { cycleId: slug, campusId, name: "Grupo QA", shift: "Mañana", capacity: 20, schedules: [firstBlock, secondBlock] };
+    await expect(422, "POST", academic + "/grupos", token, {
+      ...groupBody,
+      schedules: [firstBlock, { ...secondBlock, teacherId: teacher.id }],
+    });
     await expect(409, "POST", academic + "/grupos", token, {
       ...groupBody,
       schedules: [firstBlock, { ...secondBlock, fromMin: 530 }],
@@ -162,12 +185,33 @@ test(
     const group = await expect(201, "POST", academic + "/grupos", token, groupBody);
     const groupPath = `${academic}/grupos/${group.id}`;
     await expect(404, "PATCH", groupPath, otherToken, groupBody);
+    await expect(422, "PATCH", groupPath, token, {
+      ...groupBody,
+      schedules: [firstBlock, { ...secondBlock, teacherId: teacher.id }],
+    });
+    await expect(409, "PATCH", `${academic}/cursos/${course.id}`, token, {
+      ...editedCourse,
+      teacherIds: [otherTeacher.id],
+    });
 
-    await expect(409, "POST", academic + "/grupos", token, {
+    const roomConflict = await expect(409, "POST", academic + "/grupos", token, {
       ...groupBody,
       name: "Cruce de aula QA",
       schedules: [{ ...firstBlock, teacherId: otherTeacher.id, days: [1], fromMin: 515, untilMin: 540 }],
     });
+    assert.match(roomConflict.message, /Aula QA 1.*Grupo QA del Ciclo QA.*08:00 a 09:00/);
+
+    await db.studyGroup.create({ data: {
+      campusId, cycleId: slug, name: "Grupo con horario general QA", shift: "Mañana",
+      room: secondRoom.name, days: [5], fromMin: 450, untilMin: 750, capacity: 20, roomCapacity: 25,
+    } });
+    const legacyConflict = await expect(409, "POST", academic + "/grupos", token, {
+      ...groupBody,
+      name: "Cruce con horario general QA",
+      schedules: [{ ...firstBlock, roomId: secondRoom.id, days: [5], fromMin: 630, untilMin: 690 }],
+    });
+    assert.match(legacyConflict.message, /Aula QA 2.*Grupo con horario general QA del Ciclo QA.*07:30 a 12:30/);
+
     await expect(409, "POST", academic + "/grupos", otherToken, {
       ...groupBody,
       cycleId: otherSlug,
@@ -194,7 +238,11 @@ test(
     const editedGroup = {
       ...groupBody,
       name: "Grupo editado QA",
-      schedules: [firstBlock, { ...secondBlock, days: [2, 4], fromMin: 600, untilMin: 660 }],
+      schedules: [
+        { ...firstBlock, days: [1] },
+        { ...firstBlock, days: [3], fromMin: 420, untilMin: 480 },
+        { ...secondBlock, days: [2, 4], fromMin: 600, untilMin: 660 },
+      ],
     };
     await expect(200, "PATCH", groupPath, token, editedGroup);
     await expect(200, "PATCH", `${academic}/ciclos/${slug}`, token, { ...cycleBody, published: true });
@@ -204,7 +252,7 @@ test(
     assert.equal(publicGroup.name, editedGroup.name);
     assert.equal(publicGroup.available, groupBody.capacity);
     assert.deepEqual(
-      publicGroup.schedules.map(({ course }) => course.name).sort(),
+      [...new Set(publicGroup.schedules.map(({ course }) => course.name))].sort(),
       [editedCourse.name, "Geometría QA"].sort(),
     );
     assert.ok(publicGroup.schedules.every(({ teacherId }) => teacherId === undefined));
@@ -212,12 +260,23 @@ test(
     const panel = await expect(200, "GET", academic, token);
     assert.ok(panel.cycles.find(({ slug: id }) => id === slug)?.published);
     assert.equal(panel.cycles.some(({ slug: id }) => id === otherSlug), false);
-    assert.ok(panel.courses.some(({ id, name }) => id === course.id && name === editedCourse.name));
+    const savedCourse = panel.courses.find(({ id }) => id === course.id);
+    assert.equal(savedCourse.name, editedCourse.name);
+    assert.deepEqual(new Set(savedCourse.teacherIds), new Set(courseBody.teacherIds));
+    assert.deepEqual(panel.courses.find(({ id }) => id === secondCourse.id).teacherIds, [otherTeacher.id]);
+    assert.equal(panel.courses.some(({ id }) => id === remoteCourse.id), false);
     assert.ok(panel.rooms.some(({ id, capacity }) => id === room.id && capacity === 30));
     assert.ok(panel.teachers.some(({ id }) => id === teacher.id));
     const saved = panel.groups.find(({ id }) => id === group.id);
     assert.equal(saved.name, editedGroup.name);
-    assert.equal(saved.schedules.length, 2);
+    assert.equal(saved.schedules.length, 3);
+    assert.deepEqual(
+      saved.schedules
+        .filter(({ courseId }) => courseId === course.id)
+        .map(({ days, fromMin }) => [days, fromMin])
+        .sort(([left], [right]) => left[0] - right[0]),
+      [[[1], 480], [[3], 420]],
+    );
     assert.ok(saved.schedules.some(({ teacherId, fromMin }) => teacherId === otherTeacher.id && fromMin === 600));
 
     const agenda = await expect(200, "GET", "/docente/agenda", otherTeacher.cookie);

@@ -6,6 +6,8 @@ import { fail, field } from "./validation.js";
 
 const dayMs = 86400000;
 const teacherFilter = { role: "DOCENTE", enabled: true, verifiedAt: { not: null } };
+const teacherName = { select: { id: true, name: true, surname: true } };
+const teacherLinks = { select: { teacherId: true }, orderBy: { teacherId: "asc" } };
 const groupSchedules = {
   include: { room: { select: { name: true, capacity: true, active: true } } },
   orderBy: { id: "asc" },
@@ -132,30 +134,41 @@ const visibleCycle = {
 academic.get("/", async (req, res) => {
   const campusIds = await campusScope(db, req.user.id);
   const byCampus = { campusId: { in: campusIds } };
-  const [campuses, cycles, courses, rooms, groups, teachers] = await Promise.all([
+  const [campuses, cycles, courses, rooms, groups, teachers, enrollmentCounts] = await Promise.all([
     db.campus.findMany({ where: { id: { in: campusIds } }, orderBy: { name: "asc" } }),
     db.cycle.findMany({
       where: { OR: [byCampus, { groups: { some: byCampus } }] },
       include: visibleCycle,
       orderBy: [{ start: "desc" }, { name: "asc" }],
     }),
-    db.course.findMany({ where: byCampus, orderBy: { name: "asc" } }),
+    db.course.findMany({ where: byCampus, include: { teacherLinks }, orderBy: { name: "asc" } }),
     db.classroom.findMany({ where: byCampus, orderBy: { name: "asc" } }),
     db.studyGroup.findMany({
       where: byCampus,
       include: {
-        schedules: { orderBy: { id: "asc" } },
-        _count: { select: { reservations: { where: activeEnrollments(new Date()) } } },
+        teacher: teacherName,
+        schedules: { include: { teacher: teacherName }, orderBy: { id: "asc" } },
       },
       orderBy: [{ cycleId: "asc" }, { name: "asc" }],
     }),
     db.user.findMany({
       where: teacherFilter,
-      select: { id: true, name: true, surname: true },
+      ...teacherName,
       orderBy: [{ surname: "asc" }, { name: "asc" }],
+    }),
+    db.enrollment.groupBy({
+      by: ["groupId", "state"],
+      where: { group: byCampus, ...activeEnrollments(new Date()) },
+      _count: { _all: true },
     }),
   ]);
   const visibleCourseIds = new Set(courses.map(({ id }) => id));
+  const countsByGroup = new Map();
+  for (const { groupId, state, _count } of enrollmentCounts) {
+    const counts = countsByGroup.get(groupId) ?? { confirmed: 0, reserved: 0 };
+    counts[state === "CONFIRMADA" ? "confirmed" : "reserved"] = _count._all;
+    countsByGroup.set(groupId, counts);
+  }
   res.json({
     campuses,
     cycles: cycles.map(({ groups: cycleGroups, courseLinks, ...cycle }) => {
@@ -167,12 +180,13 @@ academic.get("/", async (req, res) => {
         courseIds: courseLinks.map(({ courseId }) => courseId).filter((id) => visibleCourseIds.has(id)),
       };
     }),
-    courses,
+    courses: courses.map(courseResponse),
     rooms,
-    groups: groups.map(({ _count, ...group }) => ({
-      ...group,
-      available: Math.max(0, Math.min(group.capacity, group.roomCapacity) - _count.reservations),
-    })),
+    groups: groups.map((group) => {
+      const { confirmed = 0, reserved = 0 } = countsByGroup.get(group.id) ?? {};
+      const available = Math.max(0, Math.min(group.capacity, group.roomCapacity) - confirmed - reserved);
+      return { ...group, confirmed, reserved, available };
+    }),
     teachers,
   });
 });
@@ -217,10 +231,27 @@ function sameRoom(a, first, b, second) {
 async function schedulingGroups(tx) {
   return tx.studyGroup.findMany({
     include: {
-      cycle: { select: { start: true, end: true, published: true } },
+      cycle: { select: { name: true, start: true, end: true, published: true } },
       schedules: groupSchedules,
     },
   });
+}
+
+const weekdays = ["dom.", "lun.", "mar.", "mié.", "jue.", "vie.", "sáb."];
+const calendarDate = new Intl.DateTimeFormat("es-PE", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+
+function scheduleTime(minutes) {
+  return minutes === 1440 ? "24:00" : new Date(minutes * 60000).toISOString().slice(11, 16);
+}
+
+function roomConflict(block, other, candidate) {
+  const { cycle } = other;
+  const days = candidate.days.map((day) => weekdays[day]).join(", ");
+  return `El aula «${block.roomName}» está ocupada por ${other.name} del ${cycle.name} (${days} ` +
+    `de ${scheduleTime(candidate.fromMin)} a ${scheduleTime(candidate.untilMin)}, ` +
+    `del ${calendarDate.format(cycle.start)} al ${calendarDate.format(cycle.end)}). Elige otra aula u horario.`;
 }
 
 function checkConflicts(group, groups) {
@@ -233,7 +264,7 @@ function checkConflicts(group, groups) {
       for (const candidate of blocksOf(other)) {
         if (!schedulesOverlap(block, group.cycle, candidate, other.cycle)) continue;
         if (sameRoom(block, group, candidate, other))
-          fail(409, "El aula ya tiene un grupo en ese horario.");
+          fail(409, roomConflict(block, other, candidate));
         if (block.teacherId && block.teacherId === candidate.teacherId)
           fail(409, "El docente ya tiene otro grupo en ese horario.");
       }
@@ -381,20 +412,45 @@ function catalogData(body) {
   };
 }
 
+function courseData(body) {
+  const data = catalogData(body);
+  if (body.teacherIds === undefined) return data;
+  if (!Array.isArray(body.teacherIds)) fail(422, "Revisa los docentes del curso.");
+  const teacherIds = body.teacherIds.map((id) => field(id, "docente", { max: 36 }));
+  return { ...data, teacherIds: [...new Set(teacherIds)] };
+}
+
+function courseResponse({ teacherLinks: links, ...course }) {
+  return { ...course, teacherIds: links.map(({ teacherId }) => teacherId) };
+}
+
+async function checkActiveTeachers(tx, teacherIds) {
+  if (!teacherIds.length) return;
+  const count = await tx.user.count({ where: { ...teacherFilter, id: { in: teacherIds } } });
+  if (count !== teacherIds.length) fail(422, "Selecciona docentes activos con cuenta verificada.");
+}
+
 academic.post("/cursos", async (req, res) => {
-  const data = catalogData(req.body ?? {});
-  const saved = await academicWrite(req, (tx, campusIds) => {
+  const { teacherIds = [], ...data } = courseData(req.body ?? {});
+  const saved = await academicWrite(req, async (tx, campusIds) => {
     campusAllowed(campusIds, data.campusId);
-    return tx.course.create({ data });
+    await checkActiveTeachers(tx, teacherIds);
+    return tx.course.create({
+      data: { ...data, teacherLinks: { create: teacherIds.map((teacherId) => ({ teacherId })) } },
+      include: { teacherLinks },
+    });
   });
-  res.status(201).json(saved);
+  res.status(201).json(courseResponse(saved));
 });
 
 academic.patch("/cursos/:id", async (req, res) => {
   const id = integer(Number(req.params.id), "curso");
-  const data = catalogData(req.body ?? {});
+  const { teacherIds, ...data } = courseData(req.body ?? {});
   const saved = await academicWrite(req, async (tx, campusIds) => {
-    const current = await tx.course.findFirst({ where: { id, campusId: { in: campusIds } } });
+    const current = await tx.course.findFirst({
+      where: { id, campusId: { in: campusIds } },
+      include: { teacherLinks },
+    });
     if (!current) fail(404, "Curso no encontrado.");
     if (current.campusId !== data.campusId) fail(422, "La sede del curso se conserva al editarlo.");
     if (current.active && !data.active) {
@@ -406,7 +462,20 @@ academic.patch("/cursos/:id", async (req, res) => {
       if (publishedLinks || scheduled)
         fail(409, "El curso está en uso en un ciclo publicado o un horario vigente.");
     }
-    const updated = await tx.course.update({ where: { id }, data });
+    if (teacherIds !== undefined) {
+      const currentIds = current.teacherLinks.map(({ teacherId }) => teacherId);
+      const additions = teacherIds.filter((teacherId) => !currentIds.includes(teacherId));
+      const removals = currentIds.filter((teacherId) => !teacherIds.includes(teacherId));
+      await checkActiveTeachers(tx, additions);
+      if (removals.length && await tx.scheduleBlock.count({
+        where: { courseId: id, teacherId: { in: removals }, group: { cycle: { end: { gte: todayInLima() } } } },
+      })) fail(409, "Reasigna al docente en los horarios vigentes o futuros antes de quitarlo del curso.");
+      data.teacherLinks = {
+        deleteMany: { teacherId: { in: removals } },
+        create: additions.map((teacherId) => ({ teacherId })),
+      };
+    }
+    const updated = await tx.course.update({ where: { id }, data, include: { teacherLinks } });
     if (current.name !== data.name) {
       const cycles = await tx.cycle.findMany({
         where: { courseLinks: { some: { courseId: id } } },
@@ -427,7 +496,7 @@ academic.patch("/cursos/:id", async (req, res) => {
     }
     return updated;
   });
-  res.json(saved);
+  res.json(courseResponse(saved));
 });
 
 function classroomData(body) {
@@ -498,17 +567,22 @@ function groupData(body) {
 async function assignBlocks(tx, cycle, campusId, schedules) {
   const courseIds = new Set(cycle.courseLinks.map(({ courseId }) => courseId));
   const teacherIds = [...new Set(schedules.map(({ teacherId }) => teacherId).filter(Boolean))];
-  const [rooms, courses, teachers] = await Promise.all([
+  const [rooms, courses] = await Promise.all([
     tx.classroom.findMany({ where: { active: true, campusId, id: { in: schedules.map(({ roomId }) => roomId) } } }),
-    tx.course.findMany({ where: { active: true, campusId, id: { in: schedules.map(({ courseId }) => courseId) } } }),
-    tx.user.findMany({ where: { ...teacherFilter, id: { in: teacherIds } }, select: { id: true } }),
+    tx.course.findMany({
+      where: { active: true, campusId, id: { in: schedules.map(({ courseId }) => courseId) } },
+      include: { teacherLinks },
+    }),
+    checkActiveTeachers(tx, teacherIds),
   ]);
-  const availableCourses = new Set(courses.map(({ id }) => id));
-  if (schedules.some(({ courseId }) => !courseIds.has(courseId) || !availableCourses.has(courseId)))
-    fail(422, "Cada horario debe usar un curso activo del ciclo y de la sede.");
-  if (teachers.length !== teacherIds.length) fail(422, "Selecciona docentes activos con cuenta verificada.");
+  const courseById = new Map(courses.map((course) => [course.id, course]));
   const roomById = new Map(rooms.map((room) => [room.id, room]));
   return schedules.map((block) => {
+    const course = courseById.get(block.courseId);
+    if (!course || !courseIds.has(course.id))
+      fail(422, "Cada horario debe usar un curso activo del ciclo y de la sede.");
+    if (block.teacherId && !course.teacherLinks.some(({ teacherId }) => teacherId === block.teacherId))
+      fail(422, "El docente debe estar asignado al curso «" + course.name + "».");
     const room = roomById.get(block.roomId);
     if (!room) fail(422, "Cada horario debe usar un aula activa de la sede.");
     return { ...block, room };

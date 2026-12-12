@@ -1134,17 +1134,74 @@ details p {
 .academic-row-heading + p {
   margin-top: 5px;
 }
-.academic-schedule-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+.academic-groups > .enrollment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
 }
-.academic-schedule-list li {
+.academic-groups .academic-row-heading {
+  align-self: stretch;
+}
+.academic-groups .academic-view-group {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.academic-group-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(1060px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #dbe4ee;
+  border-radius: 18px;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 22px 64px #0e1f473b;
+  overflow: auto;
+}
+.academic-group-dialog::backdrop {
+  background: #0e1f4766;
+}
+.academic-group-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.academic-group-dialog-header h3 {
+  font-size: 1.45rem;
+}
+.academic-group-facts {
   display: grid;
-  gap: 2px;
-  border-top: 1px solid #e2e8f0;
-  padding: 8px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.academic-group-facts > div {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+.academic-group-facts dt {
+  color: #52617b;
   font-size: 13px;
+}
+.academic-group-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+.academic-teacher-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0 16px;
+}
+.academic-add-block {
+  margin-top: 12px;
 }
 .academic-form-row {
   display: grid;
