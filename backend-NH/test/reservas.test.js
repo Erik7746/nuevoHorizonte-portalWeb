@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
 import { randomUUID } from "node:crypto";
 import { readdir, readFile, unlink } from "node:fs/promises";
 import { db } from "../src/db.js";
 
 // Ejecución explícita contra una base de desarrollo y un buzón local.
 test(
-  "registro, verificación, último cupo, idempotencia y liberación",
+  "registro, borrador, último cupo y resolución de pagos en caja",
   { skip: process.env.TEST_PORTAL !== "1" },
   async (t) => {
     assert.notEqual(process.env.NODE_ENV, "production");
@@ -56,15 +57,16 @@ test(
       await db.payment.deleteMany({ where: { enrollment: where } });
       await db.enrollment.deleteMany({ where });
       await db.draft.deleteMany({ where: { userId: { in: ids } } });
+      await db.staffScope.deleteMany({ where: { userId: { in: ids } } });
       await db.user.deleteMany({ where: { id: { in: ids } } });
       await db.studyGroup.delete({ where: { id: group.id } });
       await db.cycle.delete({ where: { slug } });
       for (const file of mails) await unlink(file);
       await db.$disconnect();
     });
-    async function call(path, body, cookie, key) {
+    async function call(path, body, cookie, key, method = body ? "POST" : "GET") {
       return fetch(origin + "/api/v1" + path, {
-        method: body ? "POST" : "GET",
+        method,
         headers: {
           "Content-Type": "application/json",
           "X-Portal-Request": "web",
@@ -120,14 +122,37 @@ test(
       cookies.push(login.headers.getSetCookie()[0].split(";")[0]);
     }
     assert.equal((await call("/gestion/panel", null, cookies[0])).status, 403);
-    const body = {
+    const draftPath = "/estudiante/matricula/borrador";
+    const draftsPath = "/estudiante/matricula/borradores";
+    const draft = {
       period: run,
       cycle: slug,
       area: "Ingenierías",
       groupId: group.id,
-      fee: "50.00",
-      accepted: true,
+      career: "Ingeniería",
+      university: "UNA Puno",
     };
+    const empty = await call(draftsPath, null, cookies[0]);
+    assert.equal(empty.status, 200);
+    assert.deepEqual(await empty.json(), []);
+    const legacy = await call(draftPath, draft, cookies[0], undefined, "PUT");
+    assert.equal(legacy.status, 200);
+    assert.deepEqual(await legacy.json(), draft);
+    assert.deepEqual(await (await call(draftsPath, null, cookies[0])).json(), [
+      draft,
+    ]);
+    assert.deepEqual(await (await call(draftsPath, null, cookies[1])).json(), []);
+    const continued = { ...draft, step: 2 };
+    const saved = await call(draftPath, continued, cookies[0], undefined, "PUT");
+    assert.equal(saved.status, 200);
+    assert.deepEqual(
+      await (await call(draftPath + "?periodoId=" + run, null, cookies[0])).json(),
+      continued,
+    );
+    assert.deepEqual(await (await call(draftsPath, null, cookies[0])).json(), [
+      continued,
+    ]);
+    const body = { ...draft, fee: "50.00", accepted: true };
     const keys = [randomUUID(), randomUUID()];
     const results = await Promise.all(
       cookies.map((c, i) => call("/estudiante/matriculas", body, c, keys[i])),
@@ -176,14 +201,87 @@ test(
     );
     assert.equal(next.status, 201);
     const nextId = (await next.json()).id;
+    const student = cookies[1 - winner];
+    const cashPath = "/gestion/caja/reservas";
+    const decisionPath = cashPath + "/" + nextId + "/decision";
+    const staffCookies = [];
+    const password = randomUUID();
+    const passwordHash = await bcrypt.hash(password, 12);
+    for (const campusId of ["central", "juliaca"]) {
+      const email = `caja-${run}-${campusId}@example.test`;
+      const staff = await db.user.create({
+        data: {
+          email,
+          name: "Caja",
+          surname: "QA",
+          role: "PERSONAL_ADMINISTRATIVO",
+          verifiedAt: new Date(),
+          passwordHash,
+          scopes: { create: { campusId } },
+        },
+      });
+      ids.push(staff.id);
+      const login = await call("/auth/sesion", { identifier: email, password });
+      assert.equal(login.status, 200);
+      staffCookies.push(login.headers.getSetCookie()[0].split(";")[0]);
+    }
+    const [cashier, otherCampus] = staffCookies;
+    const approve = { decision: "APROBADO", amount: "50,00" };
+    const reject = { decision: "RECHAZADO", reason: "Se recibió un importe incompleto." };
+    assert.equal((await call(cashPath, null, student)).status, 403);
+    assert.equal((await call(decisionPath, approve, student)).status, 403);
+    assert.equal((await call(decisionPath, approve, otherCampus)).status, 404);
+    assert.ok(!(await (await call(cashPath, null, otherCampus)).json()).some((r) => r.id === nextId));
+    const listed = await (await call(cashPath, null, cashier)).json();
+    assert.equal(listed.find((r) => r.id === nextId).payment.state, "PENDIENTE");
+    assert.equal((await call(decisionPath, { ...approve, amount: "49.50" }, cashier)).status, 422);
+    assert.equal((await call(decisionPath, { decision: "RECHAZADO" }, cashier)).status, 422);
+    assert.equal((await call(decisionPath, reject, cashier)).status, 204);
+    assert.equal((await call(decisionPath, reject, cashier)).status, 409);
+    const rejected = await (await call("/estudiante/matriculas", null, student)).json();
+    const rejectedReservation = rejected.find((r) => r.id === nextId);
+    assert.equal(rejectedReservation.state, "RESERVADA");
+    assert.equal(rejectedReservation.payment.state, "RECHAZADO");
+    assert.equal(rejectedReservation.payment.cashDecisions[0].reason, reject.reason);
+    assert.equal((await (await call("/publico/ciclos/" + slug)).json()).available, 0);
+
     await db.enrollment.update({
       where: { id: nextId },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
+    assert.equal((await call(decisionPath, approve, cashier)).status, 409);
+    const expired = await (await call(cashPath, null, cashier)).json();
+    assert.equal(expired.find((r) => r.id === nextId).state, "VENCIDA");
     const history = await (
       await call("/estudiante/matriculas", null, cookies[1 - winner])
     ).json();
     assert.equal(history.find((r) => r.id === nextId).state, "VENCIDA");
     assert.equal(history.find((r) => r.id === nextId).payment.state, "VENCIDO");
+
+    const fresh = await call("/estudiante/matriculas", body, student, randomUUID());
+    assert.equal(fresh.status, 201);
+    const { id: freshId } = await fresh.json();
+    const freshDecision = cashPath + "/" + freshId + "/decision";
+    assert.equal((await call(freshDecision, reject, cashier)).status, 204);
+    const approvals = await Promise.all([
+      call(freshDecision, approve, cashier),
+      call(freshDecision, approve, cashier),
+    ]);
+    assert.deepEqual(approvals.map((r) => r.status), [204, 204]);
+    const confirmed = await (await call("/estudiante/matriculas", null, student)).json();
+    assert.equal(confirmed.find((r) => r.id === freshId).state, "CONFIRMADA");
+    assert.equal(confirmed.find((r) => r.id === freshId).payment.state, "PAGADO");
+    const decisions = await db.cashPaymentDecision.findMany({
+      where: { payment: { enrollmentId: freshId } },
+      orderBy: { id: "asc" },
+      select: { decision: true, staffId: true },
+    });
+    assert.deepEqual(decisions, [
+      { decision: "RECHAZADO", staffId: ids[2] },
+      { decision: "APROBADO", staffId: ids[2] },
+    ]);
+    assert.equal((await call(freshDecision, reject, cashier)).status, 409);
+    assert.equal((await call(`/estudiante/matriculas/${freshId}/anulaciones`, {}, student)).status, 409);
+    assert.equal((await (await call("/publico/ciclos/" + slug)).json()).available, 0);
   },
 );

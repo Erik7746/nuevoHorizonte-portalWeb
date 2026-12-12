@@ -21,6 +21,11 @@ enum EnrollmentState {
   ANULADA
 }
 
+enum CashDecision {
+  APROBADO
+  RECHAZADO
+}
+
 model User {
   id            String   @id @default(uuid()) @db.Char(36)
   role          Role     @default(ESTUDIANTE)
@@ -47,6 +52,7 @@ model User {
   teaching      StudyGroup[]
   reservations  Enrollment[]
   drafts        Draft[]
+  cashDecisions CashPaymentDecision[]
 }
 
 model Session {
@@ -181,4 +187,18 @@ model Payment {
   amount       Decimal @db.Decimal(10,2)
   currency     String @default("PEN")
   state        String @default("PENDIENTE")
+  cashDecisions CashPaymentDecision[]
+}
+
+model CashPaymentDecision {
+  id        Int @id @default(autoincrement())
+  paymentId Int
+  payment   Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  staffId   String @db.Char(36)
+  staff     User @relation(fields: [staffId], references: [id])
+  decision  CashDecision
+  reason    String? @db.VarChar(300)
+  createdAt DateTime @default(now())
+
+  @@index([paymentId, id])
 }

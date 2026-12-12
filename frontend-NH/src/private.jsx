@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Link,
   Navigate,
@@ -23,6 +23,7 @@ import {
   useResource,
 } from "./api.js";
 import { Field, Loading, Notice, PageIntro } from "./layout.jsx";
+import { CashDesk } from "./cash.jsx";
 
 import { Team, roleNames } from "./team.jsx";
 export function Private() {
@@ -96,6 +97,7 @@ function Student({ user, refresh }) {
   const { data: entries, error: loadError } = useResource(
     "/estudiante/matriculas",
     revision,
+    15000,
   );
   async function saveSchool(e) {
     e.preventDefault();
@@ -157,7 +159,7 @@ function Student({ user, refresh }) {
                 <div className="spread">
                   <span>Derecho de matrícula</span>
                   <b>
-                    {money(e.payment.amount)} · {e.payment.state}
+                    {e.payment ? `${money(e.payment.amount)} · ${e.payment.state}` : "Sin cargo registrado"}
                   </b>
                 </div>
                 {e.state === "RESERVADA" && (
@@ -165,6 +167,17 @@ function Student({ user, refresh }) {
                     <p>
                       Reserva vigente hasta {localTime(e.expiresAt)} (Lima).
                     </p>
+                    {e.payment && (
+                      <>
+                        <h4>Pago presencial en caja</h4>
+                        <p>Presenta tu DNI y el código de reserva en {e.group.campus.name}, {e.group.campus.address}, antes del vencimiento.</p>
+                        {e.payment.state === "RECHAZADO" && (
+                          <Notice error>
+                            Pago rechazado. {e.payment.cashDecisions[0]?.reason} Puedes corregirlo en caja mientras la reserva esté vigente.
+                          </Notice>
+                        )}
+                      </>
+                    )}
                     {cancel === e.id ? (
                       <div>
                         <p>Al anular se liberará la vacante.</p>
@@ -188,6 +201,9 @@ function Student({ user, refresh }) {
                       </button>
                     )}
                   </>
+                )}
+                {e.state === "CONFIRMADA" && e.payment?.state === "PAGADO" && (
+                  <Notice>Pago en caja registrado. Tu matrícula está confirmada.</Notice>
                 )}
               </article>
             ))
@@ -235,53 +251,80 @@ function Wizard() {
   const open = cycles.filter((c) => c.status === "Matrícula abierta");
   if (!open.length)
     return <Notice>No hay grupos con matrícula abierta.</Notice>;
-  const start = open.find((c) => c.slug === params.get("ciclo")) || open[0];
   return (
     <LoadWizard
       cycles={open}
-      start={start}
-      preselected={params.get("ciclo")}
-      group={Number(params.get("grupo"))}
+      preselected={open.find((c) => c.slug === params.get("ciclo"))}
+      groupId={Number(params.get("grupo"))}
     />
   );
 }
-function LoadWizard({ cycles, start, preselected, group }) {
-  const { data, error, key } = useResource(
-    "/estudiante/matricula/borrador?periodoId=" +
-      encodeURIComponent(start.period),
+function LoadWizard({ cycles, preselected, groupId }) {
+  const [attempt, setAttempt] = useState(0);
+  const { data: drafts, error } = useResource(
+    "/estudiante/matricula/borradores",
+    attempt,
   );
-  if (!key || error) return <Loading error={error} />;
+  if (error)
+    return (
+      <>
+        <Notice error>{error.message}</Notice>
+        <button className="btn outline" onClick={() => setAttempt((n) => n + 1)}>
+          Reintentar
+        </button>
+      </>
+    );
+  if (!drafts) return <Loading />;
+
+  const draftsByPeriod = new Map(drafts.map((draft) => [draft.period, draft]));
   const selected =
-    (!preselected && cycles.find((c) => c.slug === data?.cycle)) || start;
-  const initial = data?.cycle === selected.slug ? data : {};
+    preselected ||
+    cycles.find((c) => draftsByPeriod.get(c.period)?.cycle === c.slug) ||
+    cycles[0];
+  const saved = draftsByPeriod.get(selected.period);
+  const draft = saved?.cycle === selected.slug ? saved : null;
+  const hasSavedArea = selected.areas.includes(draft?.area);
+  const savedGroup = hasSavedArea
+    ? selected.groups.find((g) => g.id === draft.groupId && g.available > 0)
+    : undefined;
+  const linkedGroup = preselected?.groups.find(
+    (g) => g.id === groupId && g.available > 0,
+  );
+  let initialStep = 1;
+  if (hasSavedArea && (!linkedGroup || linkedGroup === savedGroup)) {
+    initialStep = savedGroup && draft.step !== 2 ? 3 : 2;
+  }
+
   return (
     <Steps
+      key={selected.slug + ":" + (linkedGroup?.id || 0)}
       cycles={cycles}
+      initialStep={initialStep}
       initial={{
         cycle: selected.slug,
         period: selected.period,
-        area: initial.area || selected.areas[0],
-        groupId: group || initial.groupId || 0,
-        career: initial.career || "",
-        university: initial.university || "",
+        area: hasSavedArea ? draft.area : selected.areas[0],
+        groupId: (linkedGroup || savedGroup)?.id || 0,
+        career: draft?.career || "",
+        university: draft?.university || "",
       }}
     />
   );
 }
-function Steps({ cycles, initial }) {
+function Steps({ cycles, initial, initialStep }) {
   const navigate = useNavigate();
+  const requestKey = useRef(null);
   const [choice, setChoice] = useState(initial),
-    [step, setStep] = useState(1),
+    [step, setStep] = useState(initialStep),
     [accepted, setAccepted] = useState(false);
   const [message, setMessage] = useState(""),
-    [busy, setBusy] = useState(false),
-    [key, setKey] = useState(() => crypto.randomUUID());
+    [busy, setBusy] = useState(false);
   const cycle = cycles.find((c) => c.slug === choice.cycle),
     group = cycle.groups.find((g) => g.id === choice.groupId);
   function edit(values) {
     setChoice((p) => ({ ...p, ...values }));
     setAccepted(false);
-    setKey(crypto.randomUUID());
+    requestKey.current = null;
   }
   async function next(e) {
     e.preventDefault();
@@ -293,13 +336,16 @@ function Steps({ cycles, initial }) {
           throw new Error("Elige un grupo con vacantes.");
         await api("/estudiante/matricula/borrador", {
           method: "PUT",
-          body: choice,
+          body: { ...choice, step: step + 1 },
         });
         setStep(step + 1);
       } else {
+        requestKey.current ??= crypto
+          .getRandomValues(new Uint32Array(4))
+          .join("-");
         await api("/estudiante/matriculas", {
           method: "POST",
-          headers: { "Idempotency-Key": key },
+          headers: { "Idempotency-Key": requestKey.current },
           body: { ...choice, accepted, fee: Number(cycle.fee).toFixed(2) },
         });
         navigate("/estudiante");
@@ -406,6 +452,7 @@ function Steps({ cycles, initial }) {
                 Inicio de clases el {date(cycle.start)}. La reserva dura hasta
                 48 horas, dentro del plazo de admisión del ciclo.
               </p>
+              <p>El pago de la matrícula se realiza en caja en la sede del grupo.</p>
               <label className="check">
                 <input
                   type="checkbox"
@@ -464,6 +511,7 @@ function Staff({ user }) {
   const groups = teacher ? data : data.groups;
   return (
     <>
+      {user.role === "PERSONAL_ADMINISTRATIVO" && <CashDesk />}
       <section className="card">
         <h2>
           {teacher ? <CalendarDays /> : <UsersRound />}{" "}

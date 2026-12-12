@@ -97,10 +97,11 @@ portal.post(
   },
 );
 
+const unpaidStates = ["PENDIENTE", "RECHAZADO"];
 async function expire(tx, userId, now) {
   const where = { userId, state: "RESERVADA", expiresAt: { lte: now } };
   await tx.payment.updateMany({
-    where: { state: "PENDIENTE", enrollment: where },
+    where: { state: { in: unpaidStates }, enrollment: where },
     data: { state: "VENCIDO" },
   });
   await tx.enrollment.updateMany({
@@ -110,7 +111,15 @@ async function expire(tx, userId, now) {
 }
 const enrollmentDetails = {
   group: { include: { campus: true, cycle: true } },
-  payment: true,
+  payment: {
+    include: {
+      cashDecisions: {
+        orderBy: { id: "desc" },
+        take: 1,
+        select: { decision: true, reason: true, createdAt: true },
+      },
+    },
+  },
 };
 portal.use("/estudiante", authenticate, roles("ESTUDIANTE"));
 portal.get("/estudiante/matriculas", async (req, res) => {
@@ -150,10 +159,20 @@ portal.get("/estudiante/matricula/borrador", async (req, res) => {
     )?.choice || null,
   );
 });
+portal.get("/estudiante/matricula/borradores", async (req, res) => {
+  const drafts = await db.draft.findMany({
+    where: { userId: req.user.id },
+    select: { choice: true },
+  });
+  res.json(drafts.map(({ choice }) => choice));
+});
 portal.put("/estudiante/matricula/borrador", async (req, res) => {
   const choice = readChoice(req.body);
+  const { step } = req.body;
   if (!Number.isSafeInteger(choice.groupId) || choice.groupId < 0)
     fail(422, "Grupo no válido.");
+  if (step !== undefined && step !== 2 && step !== 3)
+    fail(422, "Paso de matrícula no válido.");
   const period = choice.period,
     userId = req.user.id;
   const cycle = await db.cycle.findFirst({
@@ -166,12 +185,13 @@ portal.put("/estudiante/matricula/borrador", async (req, res) => {
     (choice.groupId && !cycle.groups.some((g) => g.id === choice.groupId))
   )
     fail(422, "Revisa tu selección.");
+  const draft = step === undefined ? choice : { ...choice, step };
   await db.draft.upsert({
     where: { userId_period: { userId, period } },
-    update: { choice },
-    create: { userId, period, choice },
+    update: { choice: draft },
+    create: { userId, period, choice: draft },
   });
-  res.json(choice);
+  res.json(draft);
 });
 function overlaps(a, b) {
   const start = Math.max(+a.cycle.start, +b.cycle.start);
@@ -284,7 +304,7 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
       id: req.params.id,
       userId,
       state: "RESERVADA",
-      payment: { state: "PENDIENTE" },
+      payment: { state: { in: unpaidStates } },
     };
     const changed = await tx.enrollment.updateMany({
       where: eligible,
@@ -298,6 +318,113 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
   });
   res.sendStatus(204);
 });
+
+function cashScope(staffId) {
+  return { group: { campus: { scopes: { some: { userId: staffId } } } } };
+}
+
+portal.use(
+  "/gestion/caja/reservas",
+  authenticate,
+  roles("PERSONAL_ADMINISTRATIVO"),
+);
+portal.get("/gestion/caja/reservas", async (req, res) => {
+  const now = new Date();
+  const reservations = await db.enrollment.findMany({
+    where: cashScope(req.user.id),
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      state: true,
+      expiresAt: true,
+      user: { select: { name: true, surname: true, dni: true } },
+      group: {
+        select: {
+          name: true,
+          campus: { select: { name: true } },
+          cycle: { select: { name: true } },
+        },
+      },
+      payment: enrollmentDetails.payment,
+    },
+  });
+  res.json(
+    reservations.map((reservation) => {
+      if (reservation.state !== "RESERVADA" || reservation.expiresAt > now)
+        return reservation;
+      const payment = reservation.payment;
+      return {
+        ...reservation,
+        state: "VENCIDA",
+        payment: payment && { ...payment, state: "VENCIDO" },
+      };
+    }),
+  );
+});
+
+portal.post("/gestion/caja/reservas/:id/decision", async (req, res) => {
+  const { decision } = req.body;
+  if (decision !== "APROBADO" && decision !== "RECHAZADO")
+    fail(422, "Selecciona si deseas aprobar o rechazar el pago.");
+  const approved = decision === "APROBADO";
+  const reason = approved ? null : field(req.body.reason, "motivo", { max: 300 });
+  const amount = approved ? field(req.body.amount, "importe recibido") : null;
+  if (approved && !/^\d{1,8}(?:[.,]\d{1,2})?$/.test(amount))
+    fail(422, "Ingresa el importe recibido en soles.");
+
+  const staffId = req.user.id;
+  const where = { id: req.params.id, ...cashScope(staffId) };
+  await db.$transaction(
+    async (tx) => {
+      const target = await tx.enrollment.findFirst({
+        where,
+        select: { userId: true, groupId: true },
+      });
+      if (!target) fail(404, "Reserva no encontrada.");
+      await tx.$queryRaw`SELECT id FROM User WHERE id = ${target.userId} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM StudyGroup WHERE id = ${target.groupId} FOR UPDATE`;
+      const reservation = await tx.enrollment.findFirst({
+        where,
+        include: { payment: true },
+      });
+      if (!reservation) fail(404, "Reserva no encontrada.");
+      const { payment, state, expiresAt } = reservation;
+      if (!payment)
+        fail(409, "La reserva no tiene un derecho de matrícula registrado.");
+      if (
+        approved &&
+        Number(amount.replace(",", ".")).toFixed(2) !== payment.amount.toFixed(2)
+      )
+        fail(422, "El importe recibido debe coincidir con el derecho de matrícula.");
+      if (approved && state === "CONFIRMADA" && payment.state === "PAGADO") return;
+      if (
+        state !== "RESERVADA" ||
+        expiresAt <= new Date() ||
+        !unpaidStates.includes(payment.state)
+      )
+        fail(409, "La reserva ya no admite pagos en caja.");
+      if (!approved && payment.state === "RECHAZADO")
+        fail(409, "Ya se registró un rechazo para este pago.");
+
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: {
+          state: approved ? "PAGADO" : "RECHAZADO",
+          cashDecisions: { create: { staffId, decision, reason } },
+        },
+      });
+      if (approved) {
+        await tx.enrollment.update({
+          where: { id: reservation.id },
+          data: { state: "CONFIRMADA" },
+        });
+      }
+    },
+    { isolationLevel: "ReadCommitted" },
+  );
+  res.sendStatus(204);
+});
+
 portal.get(
   "/gestion/panel",
   authenticate,
