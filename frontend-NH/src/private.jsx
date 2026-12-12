@@ -23,6 +23,7 @@ import {
   useResource,
 } from "./api.js";
 import { Field, Loading, Notice, PageIntro } from "./layout.jsx";
+import { AcademicCoordinator } from "./academic.jsx";
 import { CashDesk } from "./cash.jsx";
 
 import { Team, roleNames } from "./team.jsx";
@@ -82,6 +83,8 @@ export function Private() {
           <Wizard />
         ) : user.role === "ESTUDIANTE" ? (
           <Student user={user} refresh={() => setRevision((v) => v + 1)} />
+        ) : user.role === "COORDINADOR_ACADEMICO" ? (
+          <AcademicCoordinator />
         ) : (
           <Staff user={user} />
         )}
@@ -432,7 +435,7 @@ function Steps({ cycles, initial, initialStep }) {
                       {g.name} · {g.shift}
                     </b>
                     <p>
-                      {g.campus.name} · {g.room}
+                      {g.campus.name}{!g.schedules?.length && " · " + g.room}
                     </p>
                     <small>{groupTime(g)}</small>
                   </div>
@@ -445,7 +448,7 @@ function Steps({ cycles, initial, initialStep }) {
             <>
               <h2>Revisa tu reserva</h2>
               <p>
-                {group?.campus.name} · {group?.room}
+                {group?.campus.name}{group && !group.schedules?.length && " · " + group.room}
               </p>
               <p>{group && groupTime(group)}</p>
               <p>
@@ -525,7 +528,7 @@ function Staff({ user }) {
                 {g.cycle.name} · {g.name}
               </b>
               <p>
-                {g.campus.name} · {g.room}
+                {g.campus.name}{!g.schedules?.length && " · " + g.room}
               </p>
               <small>{groupTime(g)}</small>
             </div>

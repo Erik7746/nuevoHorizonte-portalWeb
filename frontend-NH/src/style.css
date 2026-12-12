@@ -1040,3 +1040,86 @@ details p {
     display: none;
   }
 }
+
+.academic-heading,
+.academic-list-heading,
+.academic-row-heading,
+.academic-sections,
+.academic-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.academic-heading,
+.academic-list-heading,
+.academic-row-heading {
+  justify-content: space-between;
+}
+.academic-heading h2,
+.academic-list-heading h3 {
+  margin: 0;
+}
+.academic-heading .field {
+  min-width: min(220px, 100%);
+  margin: 0;
+}
+.academic-sections {
+  margin: 20px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.academic-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.academic-list .enrollment {
+  margin: 0;
+}
+.academic-list-heading {
+  margin-bottom: 14px;
+}
+.academic-row-heading + p {
+  margin-top: 5px;
+}
+.academic-schedule-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.academic-schedule-list li {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid #e2e8f0;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.academic-form-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.academic-fieldset {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 8px 12px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+.academic-weekdays {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+.academic-options .check {
+  margin: 5px 0;
+}
+.academic-block .field {
+  margin: 5px 0;
+}
+@media (max-width: 650px) {
+  .academic-form-row {
+    grid-template-columns: 1fr;
+  }
+}

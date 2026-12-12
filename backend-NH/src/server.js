@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import { auth, origin } from "./auth.js";
 import { portal } from "./portal.js";
 import { staff } from "./staff.js";
+import { academic } from "./academic.js";
 import { db } from "./db.js";
 
 const app = express();
@@ -26,6 +27,7 @@ app.get("/api/v1/health", async (req, res) => {
   res.json({ status: "ok" });
 });
 app.use("/api/v1/auth", auth);
+app.use("/api/v1/gestion/academico", academic);
 app.use("/api/v1/gestion", staff);
 app.use("/api/v1", portal);
 app.use((req, res) =>

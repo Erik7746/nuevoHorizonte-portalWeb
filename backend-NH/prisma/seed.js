@@ -59,6 +59,16 @@ const cycles = [
   ],
 ];
 const areas = ["Ingenierías", "Ciencias de la Salud", "Sociales y Humanidades"];
+const courseNames = [
+  "Razonamiento Matemático",
+  "Razonamiento Verbal",
+  "Álgebra",
+  "Geometría",
+  "Física",
+  "Química",
+  "Biología",
+  "Lenguaje",
+];
 try {
   for (const [id, name, address, hours] of campuses) {
     await db.campus.upsert({
@@ -82,16 +92,7 @@ try {
       priceUnit: rank < 2 ? "mes" : "ciclo completo",
       fee: 50,
       areas,
-      courses: [
-        "Razonamiento Matemático",
-        "Razonamiento Verbal",
-        "Álgebra",
-        "Geometría",
-        "Física",
-        "Química",
-        "Biología",
-        "Lenguaje",
-      ],
+      courses: courseNames,
       universities: ["UNA Puno", "UNAJ"],
       published: true,
       opens: new Date(
@@ -99,28 +100,47 @@ try {
       ),
       closes: new Date(start + "T05:00:00Z"),
     };
-    await db.cycle.upsert({ where: { slug }, update: {}, create: data });
-    for (const [i, shift] of ["Mañana", "Tarde", "Noche"].entries()) {
-      const campusId = rank === 0 ? "central" : campuses[(rank + i) % 3][0];
-      const name = "Grupo " + ["A", "B", "C"][i];
-      const group = {
-        cycleId: slug,
-        campusId,
-        name,
-        shift,
-        room: "Aula " + (201 + i),
-        days: [1, 2, 3, 4, 5],
-        fromMin: [450, 840, 1110][i],
-        untilMin: [750, 1140, 1320][i],
-        capacity: rank === 2 ? 20 : 40,
-        roomCapacity: 40,
-      };
-      await db.studyGroup.upsert({
-        where: { cycleId_campusId_name: { cycleId: slug, campusId, name } },
-        update: {},
-        create: group,
+    await db.$transaction(async (tx) => {
+      if (await tx.cycle.findUnique({ where: { slug }, select: { slug: true } }))
+        return;
+      const campusIds = rank === 0 ? ["central"] : campuses.map(([id]) => id);
+      await tx.cycle.create({
+        data: { ...data, campusId: campusIds.length === 1 ? campusIds[0] : null },
       });
-    }
+      for (const campusId of campusIds) {
+        for (const name of courseNames) {
+          const { id: courseId } = await tx.course.upsert({
+            where: { campusId_name: { campusId, name } },
+            update: {},
+            create: { campusId, name },
+          });
+          await tx.cycleCourse.create({ data: { cycleId: slug, courseId } });
+        }
+      }
+      for (const [i, shift] of ["Mañana", "Tarde", "Noche"].entries()) {
+        const campusId = campusIds[(rank + i) % campusIds.length];
+        const room = "Aula " + (201 + i);
+        const { capacity: roomCapacity } = await tx.classroom.upsert({
+          where: { campusId_name: { campusId, name: room } },
+          update: {},
+          create: { campusId, name: room, capacity: 40 },
+        });
+        await tx.studyGroup.create({
+          data: {
+            cycleId: slug,
+            campusId,
+            name: "Grupo " + ["A", "B", "C"][i],
+            shift,
+            room,
+            days: [1, 2, 3, 4, 5],
+            fromMin: [450, 840, 1110][i],
+            untilMin: [750, 1140, 1320][i],
+            capacity: rank === 2 ? 20 : 40,
+            roomCapacity,
+          },
+        });
+      }
+    });
   }
   console.log("Catálogo de ejemplo disponible.");
 } finally {

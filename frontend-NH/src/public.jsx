@@ -17,7 +17,7 @@ import {
   Landmark,
   CheckCircle2,
 } from "lucide-react";
-import { api, clock, date, groupTime, money, useResource } from "./api.js";
+import { api, date, groupTime, money, useResource } from "./api.js";
 import { PageIntro, Loading, Field, Notice } from "./layout.jsx";
 
 const symbols = [GraduationCap, BookOpen, CalendarDays, Layers];
@@ -149,7 +149,7 @@ export function Home() {
                       </span>
                     </div>
                     <small>
-                      {g.campus.name} · {clock(g.fromMin)}–{clock(g.untilMin)}
+                      {g.campus.name} · {groupTime(g)}
                     </small>
                     <progress
                       value={g.available}
@@ -464,7 +464,7 @@ export function Detail() {
                     {g.name} · {g.shift}
                   </strong>
                   <p>
-                    {g.campus.name} · {g.room}
+                    {g.campus.name}{!g.schedules?.length && " · " + g.room}
                   </p>
                   <small>{groupTime(g)}</small>
                 </div>

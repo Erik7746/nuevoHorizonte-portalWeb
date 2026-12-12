@@ -10,10 +10,12 @@ El portal permite consultar la oferta académica y reservar una vacante en una s
 | Estudiante | Crea y verifica su cuenta, recupera el acceso, completa el colegio y obtiene autorización del apoderado si es menor. Elige ciclo, área y grupo, guarda el borrador y consulta en su panel la sede, el importe y el código para pagar su reserva en caja. Ve el motivo si se rechaza el pago y la confirmación cuando se aprueba. |
 | Administrador | Consulta grupos y vacantes de todas las sedes, revisa consultas e invita al equipo. Puede reenviar o revocar enlaces de activación pendientes. |
 | Personal administrativo | Consulta los grupos, vacantes, consultas de admisión y reservas de sus sedes. En **Reservas y pagos en caja**, busca por código, DNI o nombre, y aprueba el cobro por el importe exacto o registra un rechazo con motivo. |
-| Coordinador académico | Consulta los grupos y las vacantes de sus sedes. |
-| Docente | Consulta el horario de los grupos que tiene asignados. |
+| Coordinador académico | Crea y edita ciclos, cursos, aulas y grupos de sus sedes. Programa bloques semanales por curso y aula, asigna docentes y publica la oferta. |
+| Docente | Consulta los bloques semanales que tiene asignados. |
 
-Las reservas duran hasta 48 horas y vencen antes si cierra la admisión del ciclo. La reserva genera un derecho de matrícula pendiente en soles que se paga presencialmente en la sede del grupo. La aprobación en caja confirma la matrícula. Si se rechaza un pago, el estudiante puede corregirlo antes de que venza la reserva. Otros medios de pago, las constancias, la asistencia, los reportes y la edición de la oferta académica corresponden a entregas posteriores. Becas y clases compartidas quedan fuera del alcance actual.
+Las reservas duran hasta 48 horas y vencen antes si cierra la admisión del ciclo. La reserva genera un derecho de matrícula pendiente en soles que se paga presencialmente en la sede del grupo. La aprobación en caja confirma la matrícula. Si se rechaza un pago, el estudiante puede corregirlo antes de que venza la reserva. Otros medios de pago, las constancias, la asistencia y los reportes corresponden a entregas posteriores.
+
+En **Gestión académica**, selecciona una sede, registra cursos y aulas, crea un ciclo como borrador y agrega sus grupos. Cada bloque indica curso, aula, días, horas y docente asignado. Luego puedes publicar el ciclo desde su ficha. Los ciclos compartidos sin sede responsable muestran sus datos generales en modo de solo lectura, y cada coordinador gestiona los grupos de sus sedes. Los grupos que ya existían conservan su horario general hasta que se guardan sus bloques.
 
 ## Requisitos
 
@@ -79,4 +81,4 @@ Los correos y contraseñas generadas están en `backend-NH/.local/cuentas-prueba
 
 En `frontend-NH/`, ejecuta `npm run lint` y `npm run build`. El resultado estático se genera en `dist/`. Al servir esa carpeta, dirige `/api` a Express y configura el resto de las rutas de navegación para cargar `index.html`.
 
-En `backend-NH/`, con ambas aplicaciones activas, base de desarrollo sembrada y buzón de correo local, ejecuta `npm run test:integration`. Las pruebas verifican invitaciones, permisos por rol y sede, último cupo y liberación de reservas. También comprueban el rechazo con motivo, el importe exacto, el bloqueo de cobros vencidos y la confirmación única ante aprobaciones simultáneas.
+En `backend-NH/`, con ambas aplicaciones activas, base de desarrollo sembrada y buzón de correo local, ejecuta `npm run test:integration`. Las pruebas verifican invitaciones, permisos por rol y sede, último cupo y liberación de reservas. También comprueban el rechazo con motivo, el importe exacto, el bloqueo de cobros vencidos y la confirmación única ante aprobaciones simultáneas. La prueba de Coordinación verifica la edición y publicación de la oferta, la agenda docente y los cruces de horarios de grupos, aulas, docentes y matrículas vigentes.

@@ -70,7 +70,7 @@ export const clock = (min) =>
   String(Math.floor(min / 60)).padStart(2, "0") +
   ":" +
   String(min % 60).padStart(2, "0");
-export const groupTime = (g) =>
+const scheduleTime = (g) =>
   g.days
     .map((day) => ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"][day])
     .join(" · ") +
@@ -78,6 +78,12 @@ export const groupTime = (g) =>
   clock(g.fromMin) +
   "–" +
   clock(g.untilMin);
+export function groupTime(group) {
+  if (!group.schedules?.length) return scheduleTime(group);
+  return group.schedules
+    .map((block) => [block.course.name, block.room.name, scheduleTime(block)].join(" · "))
+    .join(" / ");
+}
 export function panel(role) {
   return role === "ESTUDIANTE"
     ? "/estudiante"

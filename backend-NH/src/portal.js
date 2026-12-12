@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db } from "./db.js";
 import { authenticate, requestLimit, roles } from "./auth.js";
+import { groupSchedules, schedulesOverlap } from "./scheduling.js";
 import {
   emailAddress,
   fail,
@@ -16,6 +17,17 @@ const occupancy = (now) => ({
   OR: [{ state: "CONFIRMADA" }, { state: "RESERVADA", expiresAt: { gt: now } }],
 });
 const capacity = (group) => Math.min(group.capacity, group.roomCapacity);
+const visibleSchedules = {
+  orderBy: [{ fromMin: "asc" }, { id: "asc" }],
+  select: {
+    id: true,
+    days: true,
+    fromMin: true,
+    untilMin: true,
+    course: { select: { name: true } },
+    room: { select: { name: true } },
+  },
+};
 async function cycles(where = {}) {
   const now = new Date();
   const todayInLima = new Date(now.getTime() - 5 * 3600000);
@@ -27,6 +39,7 @@ async function cycles(where = {}) {
       groups: {
         include: {
           campus: true,
+          schedules: visibleSchedules,
           _count: { select: { reservations: { where: occupancy(now) } } },
         },
         orderBy: { id: "asc" },
@@ -110,7 +123,7 @@ async function expire(tx, userId, now) {
   });
 }
 const enrollmentDetails = {
-  group: { include: { campus: true, cycle: true } },
+  group: { include: { campus: true, cycle: true, schedules: visibleSchedules } },
   payment: {
     include: {
       cashDecisions: {
@@ -194,15 +207,9 @@ portal.put("/estudiante/matricula/borrador", async (req, res) => {
   res.json(draft);
 });
 function overlaps(a, b) {
-  const start = Math.max(+a.cycle.start, +b.cycle.start);
-  const end = Math.min(+a.cycle.end, +b.cycle.end);
-  if (start > end || a.fromMin >= b.untilMin || b.fromMin >= a.untilMin)
-    return false;
-  for (let d = start; d <= Math.min(start + 6 * dayMs, end); d += dayMs) {
-    const weekday = new Date(d).getUTCDay();
-    if (a.days.includes(weekday) && b.days.includes(weekday)) return true;
-  }
-  return false;
+  return groupSchedules(a).some((first) =>
+    groupSchedules(b).some((second) => schedulesOverlap(first, a.cycle, second, b.cycle)),
+  );
 }
 portal.post("/estudiante/matriculas", async (req, res) => {
   const requestKey = field(
@@ -244,7 +251,7 @@ portal.post("/estudiante/matriculas", async (req, res) => {
       await tx.$queryRaw`SELECT id FROM StudyGroup WHERE id = ${choice.groupId} FOR UPDATE`;
       const group = await tx.studyGroup.findUnique({
         where: { id: choice.groupId },
-        include: { cycle: true },
+        include: { cycle: true, schedules: true },
       });
       const c = group?.cycle;
       if (
@@ -260,7 +267,7 @@ portal.post("/estudiante/matriculas", async (req, res) => {
         fail(409, "El precio cambió. Revisa la oferta antes de reservar.");
       const current = await tx.enrollment.findMany({
         where: { userId, ...occupancy(now) },
-        include: { group: { include: { cycle: true } } },
+        include: { group: { include: { cycle: true, schedules: true } } },
       });
       if (current.some((e) => e.period === c.period))
         fail(409, "Ya tienes una matrícula vigente en este periodo.");
@@ -445,6 +452,7 @@ portal.get(
       include: {
         cycle: true,
         campus: true,
+        schedules: visibleSchedules,
         _count: { select: { reservations: { where: occupancy(new Date()) } } },
       },
     });
@@ -464,11 +472,20 @@ portal.get(
   authenticate,
   roles("DOCENTE"),
   async (req, res) => {
-    res.json(
-      await db.studyGroup.findMany({
-        where: { teacherId: req.user.id },
-        include: { cycle: true, campus: true },
-      }),
-    );
+    const teacherId = req.user.id;
+    const groups = await db.studyGroup.findMany({
+      where: {
+        OR: [
+          { schedules: { some: { teacherId } } },
+          { teacherId, schedules: { none: {} } },
+        ],
+      },
+      include: {
+        cycle: true,
+        campus: true,
+        schedules: { ...visibleSchedules, where: { teacherId } },
+      },
+    });
+    res.json(groups);
   },
 );

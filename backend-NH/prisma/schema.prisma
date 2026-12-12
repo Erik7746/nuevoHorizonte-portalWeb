@@ -50,6 +50,7 @@ model User {
   tokens        ActionToken[]
   scopes        StaffScope[]
   teaching      StudyGroup[]
+  scheduleBlocks ScheduleBlock[]
   reservations  Enrollment[]
   drafts        Draft[]
   cashDecisions CashPaymentDecision[]
@@ -81,6 +82,9 @@ model Campus {
   hours     String
   main      Boolean @default(false)
   groups    StudyGroup[]
+  cycles    Cycle[]
+  courses   Course[]
+  classrooms Classroom[]
   inquiries Inquiry[]
   scopes    StaffScope[]
 }
@@ -95,6 +99,8 @@ model StaffScope {
 
 model Cycle {
   slug       String @id
+  campusId   String?
+  campus     Campus? @relation(fields: [campusId], references: [id])
   name       String
   period     String
   summary    String
@@ -112,6 +118,7 @@ model Cycle {
   published  Boolean @default(false)
   rank       Int
   groups     StudyGroup[]
+  courseLinks CycleCourse[]
 }
 
 model StudyGroup {
@@ -131,7 +138,60 @@ model StudyGroup {
   capacity Int
   roomCapacity Int
   reservations Enrollment[]
+  schedules ScheduleBlock[]
   @@unique([cycleId, campusId, name])
+}
+
+model Course {
+  id       Int @id @default(autoincrement())
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  name     String
+  active   Boolean @default(true)
+  cycleLinks CycleCourse[]
+  schedules ScheduleBlock[]
+
+  @@unique([campusId, name])
+}
+
+model CycleCourse {
+  cycleId  String
+  courseId Int
+  cycle    Cycle @relation(fields: [cycleId], references: [slug], onDelete: Cascade)
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@id([cycleId, courseId])
+}
+
+model Classroom {
+  id       Int @id @default(autoincrement())
+  campusId String
+  campus   Campus @relation(fields: [campusId], references: [id])
+  name     String
+  capacity Int
+  active   Boolean @default(true)
+  schedules ScheduleBlock[]
+
+  @@unique([campusId, name])
+}
+
+model ScheduleBlock {
+  id       Int @id @default(autoincrement())
+  groupId  Int
+  group    StudyGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id])
+  roomId   Int
+  room     Classroom @relation(fields: [roomId], references: [id])
+  teacherId String? @db.Char(36)
+  teacher  User? @relation(fields: [teacherId], references: [id])
+  days     Json
+  fromMin  Int
+  untilMin Int
+
+  @@index([groupId])
+  @@index([roomId])
+  @@index([teacherId])
 }
 
 model Inquiry {
