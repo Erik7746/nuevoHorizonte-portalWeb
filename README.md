@@ -9,7 +9,7 @@ El portal permite consultar la oferta académica y reservar una vacante en una s
 | Visitante | Consulta ciclos por área, sede, turno y disponibilidad. Revisa horarios y precios por ciclo, ubica las sedes y envía una consulta con número de referencia. |
 | Estudiante | Crea y verifica su cuenta, recupera el acceso, completa el colegio y obtiene autorización del apoderado si es menor. Elige ciclo, área y grupo, guarda el borrador y consulta en su panel la sede, el importe y el código para pagar su reserva en caja. Ve el motivo si se rechaza el pago y la confirmación cuando se aprueba. |
 | Administrador | Consulta grupos y vacantes de todas las sedes, revisa consultas e invita al equipo. Puede reenviar o revocar enlaces de activación pendientes. |
-| Personal administrativo | Consulta los grupos, vacantes, consultas de admisión y reservas de sus sedes. En **Reservas y pagos en caja**, busca por código, DNI o nombre, y aprueba el cobro por el importe exacto o registra un rechazo con motivo. |
+| Personal administrativo | En **Grupos y vacantes**, abre **Ver estudiantes** para consultar las matrículas confirmadas y reservas vigentes de cada grupo de sus sedes. En **Reservas y pagos en caja**, busca por código, DNI o nombre, y aprueba el cobro por el importe exacto o registra un rechazo con motivo. También consulta las solicitudes de admisión. |
 | Coordinador académico | Crea y edita ciclos, cursos, aulas y grupos de sus sedes. Programa bloques semanales por curso y aula, asigna docentes y publica la oferta. |
 | Docente | Consulta los bloques semanales que tiene asignados. |
 

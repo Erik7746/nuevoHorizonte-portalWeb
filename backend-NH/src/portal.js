@@ -326,8 +326,12 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
   res.sendStatus(204);
 });
 
+function assignedCampus(staffId) {
+  return { scopes: { some: { userId: staffId } } };
+}
+
 function cashScope(staffId) {
-  return { group: { campus: { scopes: { some: { userId: staffId } } } } };
+  return { group: { campus: assignedCampus(staffId) } };
 }
 
 portal.use(
@@ -431,6 +435,38 @@ portal.post("/gestion/caja/reservas/:id/decision", async (req, res) => {
   );
   res.sendStatus(204);
 });
+
+portal.get(
+  "/gestion/grupos/:id/estudiantes",
+  authenticate,
+  roles("PERSONAL_ADMINISTRATIVO"),
+  async (req, res) => {
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || id > 2147483647)
+      fail(422, "El identificador del grupo no es válido.");
+
+    const group = await db.studyGroup.findFirst({
+      where: { id, campus: assignedCampus(req.user.id) },
+      select: {
+        reservations: {
+          where: occupancy(new Date()),
+          orderBy: [{ user: { surname: "asc" } }, { user: { name: "asc" } }, { id: "asc" }],
+          select: {
+            id: true,
+            area: true,
+            state: true,
+            createdAt: true,
+            expiresAt: true,
+            user: { select: { name: true, surname: true, dni: true, email: true, phone: true } },
+            payment: { select: { amount: true, state: true } },
+          },
+        },
+      },
+    });
+    if (!group) fail(404, "Grupo no encontrado.");
+    res.set("Cache-Control", "no-store").json(group.reservations);
+  },
+);
 
 portal.get(
   "/gestion/panel",

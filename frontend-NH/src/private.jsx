@@ -25,6 +25,7 @@ import {
 import { Field, Loading, Notice, PageIntro } from "./layout.jsx";
 import { AcademicCoordinator } from "./academic.jsx";
 import { CashDesk } from "./cash.jsx";
+import { GroupStudents } from "./group-students.jsx";
 
 import { Team, roleNames } from "./team.jsx";
 export function Private() {
@@ -507,6 +508,8 @@ function Steps({ cycles, initial, initialStep }) {
 }
 function Staff({ user }) {
   const teacher = user.role === "DOCENTE";
+  const canSeeStudents = user.role === "PERSONAL_ADMINISTRATIVO";
+  const [openGroup, setOpenGroup] = useState(null);
   const { data, error } = useResource(
     teacher ? "/docente/agenda" : "/gestion/panel",
   );
@@ -514,32 +517,52 @@ function Staff({ user }) {
   const groups = teacher ? data : data.groups;
   return (
     <>
-      {user.role === "PERSONAL_ADMINISTRATIVO" && <CashDesk />}
+      {canSeeStudents && <CashDesk />}
       <section className="card">
         <h2>
           {teacher ? <CalendarDays /> : <UsersRound />}{" "}
           {teacher ? "Mi horario" : "Grupos y vacantes"}
         </h2>
         {!groups.length && <p>Todavía no hay grupos asignados.</p>}
-        {groups.map((g) => (
-          <div className="group-detail" key={g.id}>
-            <div>
-              <b>
-                {g.cycle.name} · {g.name}
-              </b>
-              <p>
-                {g.campus.name}{!g.schedules?.length && " · " + g.room}
-              </p>
-              <small>{groupTime(g)}</small>
+        {groups.map((g) => {
+          const expanded = openGroup === g.id;
+          const rosterId = `group-students-${g.id}`;
+          return (
+            <div key={g.id}>
+              <div className="group-detail">
+                <div>
+                  <b>{g.cycle.name} · {g.name}</b>
+                  <p>{g.campus.name}{!g.schedules?.length && " · " + g.room}</p>
+                  <small>{groupTime(g)}</small>
+                </div>
+                {!teacher && (
+                  <div className="group-student-actions">
+                    <span className="badge available">
+                      {Math.min(g.capacity, g.roomCapacity) - g._count.reservations} libres
+                    </span>
+                    {canSeeStudents && (
+                      <button
+                        type="button"
+                        className="btn outline small"
+                        aria-expanded={expanded}
+                        aria-controls={rosterId}
+                        aria-label={`${expanded ? "Ocultar" : "Ver"} estudiantes de ${g.cycle.name} · ${g.name}`}
+                        onClick={() => setOpenGroup(expanded ? null : g.id)}
+                      >
+                        {expanded ? "Ocultar estudiantes" : "Ver estudiantes"}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+              {canSeeStudents && (
+                <div id={rosterId} hidden={!expanded}>
+                  {expanded && <GroupStudents groupId={g.id} />}
+                </div>
+              )}
             </div>
-            {!teacher && (
-              <span className="badge available">
-                {Math.min(g.capacity, g.roomCapacity) - g._count.reservations}{" "}
-                libres
-              </span>
-            )}
-          </div>
-        ))}
+          );
+        })}
       </section>
       {user.role === "ADMINISTRADOR" && <Team />}
       {!teacher && user.role !== "COORDINADOR_ACADEMICO" && (

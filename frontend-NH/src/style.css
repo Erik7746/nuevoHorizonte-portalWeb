@@ -713,6 +713,57 @@ input[type="checkbox"] {
 .group-detail small {
   margin: 3px 0;
 }
+.group-student-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+.group-student-list {
+  margin: 0 0 20px;
+}
+.group-student-list h3 {
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+.group-student-table {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+.group-student-table table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.group-student-table th,
+.group-student-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.group-student-table thead {
+  background: #eef3ff;
+}
+.group-student-table tbody tr + tr {
+  border-top: 1px solid #e2e8f0;
+}
+.group-student-table small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 480px) {
+  .group-detail:has(.group-student-actions) {
+    flex-wrap: wrap;
+  }
+  .group-detail > .group-student-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
 .pair {
   display: grid;
   grid-template-columns: 1fr 1fr;

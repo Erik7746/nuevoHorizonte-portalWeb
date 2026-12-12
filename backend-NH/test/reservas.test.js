@@ -226,6 +226,19 @@ test(
       staffCookies.push(login.headers.getSetCookie()[0].split(";")[0]);
     }
     const [cashier, otherCampus] = staffCookies;
+    const groupPath = `/gestion/grupos/${group.id}/estudiantes`;
+    assert.equal((await call(groupPath)).status, 401);
+    assert.equal((await call(groupPath, null, student)).status, 403);
+    assert.equal((await call(groupPath, null, otherCampus)).status, 404);
+    const roster = await call(groupPath, null, cashier);
+    assert.equal(roster.status, 200);
+    assert.equal(roster.headers.get("Cache-Control"), "no-store");
+    const [currentStudent, ...otherEntries] = await roster.json();
+    assert.equal(otherEntries.length, 0);
+    assert.equal(currentStudent.id, nextId);
+    assert.equal(currentStudent.state, "RESERVADA");
+    assert.equal(currentStudent.payment.state, "PENDIENTE");
+    assert.deepEqual(Object.keys(currentStudent.user).sort(), ["dni", "email", "name", "phone", "surname"]);
     const approve = { decision: "APROBADO", amount: "50,00" };
     const reject = { decision: "RECHAZADO", reason: "Se recibió un importe incompleto." };
     assert.equal((await call(cashPath, null, student)).status, 403);
@@ -249,6 +262,7 @@ test(
       where: { id: nextId },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
+    assert.deepEqual(await (await call(groupPath, null, cashier)).json(), []);
     assert.equal((await call(decisionPath, approve, cashier)).status, 409);
     const expired = await (await call(cashPath, null, cashier)).json();
     assert.equal(expired.find((r) => r.id === nextId).state, "VENCIDA");
@@ -271,6 +285,11 @@ test(
     const confirmed = await (await call("/estudiante/matriculas", null, student)).json();
     assert.equal(confirmed.find((r) => r.id === freshId).state, "CONFIRMADA");
     assert.equal(confirmed.find((r) => r.id === freshId).payment.state, "PAGADO");
+    const confirmedRoster = await (await call(groupPath, null, cashier)).json();
+    assert.equal(confirmedRoster.length, 1);
+    assert.equal(confirmedRoster[0].id, freshId);
+    assert.equal(confirmedRoster[0].state, "CONFIRMADA");
+    assert.equal(confirmedRoster[0].payment.state, "PAGADO");
     const decisions = await db.cashPaymentDecision.findMany({
       where: { payment: { enrollmentId: freshId } },
       orderBy: { id: "asc" },
