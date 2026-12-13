@@ -6,11 +6,12 @@ import {
   GraduationCap,
   ShieldCheck,
 } from "lucide-react";
-import { api, panel } from "./api.js";
+import { api, panel, useResource } from "./api.js";
 import { Field, Notice } from "./layout.jsx";
 
 function returnPath(value) {
-  return /^(?:\/estudiante(?:[/?]|$)|\/docente\/asistencia(?:\?|$))/.test(value || "") ? value : "";
+  const paths = /^(?:\/estudiante(?:[/?]|$)|\/docente\/asistencia(?:\?|$)|\/gestion\/(?:estudiantes|matriculas)(?:\/[a-z0-9-]+)?(?:\?|$))/;
+  return paths.test(value || "") ? value : "";
 }
 export function Account() {
   const { pathname, hash } = useLocation();
@@ -23,7 +24,9 @@ export function Account() {
   const register = pathname === "/registro",
     login = pathname === "/intranet",
     recover = pathname === "/recuperar-contrasena";
+  const { data: settings } = useResource(login ? "/auth/configuracion" : null);
   const invite = pathname === "/activar-cuenta";
+  const assisted = invite && params.get("tipo") === "estudiante";
   const reset = pathname === "/restablecer-contrasena" || invite,
     guardian = pathname === "/autorizar-apoderado",
     verify = pathname === "/verificar-correo";
@@ -42,7 +45,7 @@ export function Account() {
       : recover
         ? "Recuperar contraseña"
         : invite
-          ? "Activa tu cuenta del equipo"
+          ? assisted ? "Activa tu cuenta de estudiante" : "Activa tu cuenta del equipo"
           : reset
             ? "Restablecer contraseña"
             : guardian
@@ -86,7 +89,7 @@ export function Account() {
                     : "reenviar-verificacion";
         const result = await api("/auth/" + path, {
           method: "POST",
-          body: { ...b, token, consent: b.consent === "on" },
+          body: { ...b, token, consent: b.consent === "on", ...(assisted ? { tipo: "estudiante" } : {}) },
         });
         setMessage(result.message);
       }
@@ -246,7 +249,7 @@ export function Account() {
                 />
               </div>
             )}
-            {register && (
+            {(register || assisted) && (
               <label className="check">
                 <input name="consent" required type="checkbox" />
                 <span>
@@ -300,7 +303,7 @@ export function Account() {
                 <Link to={"/registro" + suffix}>
                   Crear cuenta de estudiante
                 </Link>
-                <Link to="/verificar-correo">Reenviar verificación</Link>
+                {settings?.studentEmailVerificationRequired && <Link to="/verificar-correo">Reenviar verificación</Link>}
               </div>
             )}
             {!login && (

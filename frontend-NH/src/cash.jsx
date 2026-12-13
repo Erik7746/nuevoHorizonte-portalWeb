@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { api, localTime, money, useResource } from "./api.js";
 import { Field, Notice } from "./layout.jsx";
 
@@ -93,6 +94,7 @@ function CashReservation({ reservation, recorded }) {
       <p>{group.cycle.name} · {group.name} · {group.campus.name}</p>
       <p>DNI {user.dni || "sin registrar"}</p>
       <small>Código {id}</small>
+      <p><Link className="textlink" to={"/gestion/matriculas/" + id}>Ver historial de matrícula</Link></p>
       <div className="spread">
         <span>Derecho de matrícula</span>
         <b>{payment ? `${money(payment.amount)} · ${payment.state}` : "Sin cargo registrado"}</b>

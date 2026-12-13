@@ -51,6 +51,8 @@ model User {
   guardianApprovedAt DateTime?
   verifiedAt    DateTime?
   acceptedTerms String?
+  admissionCampusId String?
+  admissionCampus Campus? @relation(fields: [admissionCampusId], references: [id], onDelete: SetNull)
   createdAt     DateTime @default(now())
   enabled       Boolean  @default(true)
   sessions      Session[]
@@ -63,6 +65,10 @@ model User {
   drafts        Draft[]
   cashDecisions CashPaymentDecision[]
   attendanceSessions AttendanceSession[]
+  studentRevisions StudentProfileRevision[] @relation("StudentProfileRevisionSubject")
+  recordedStudentRevisions StudentProfileRevision[] @relation("StudentProfileRevisionActor")
+
+  @@index([admissionCampusId])
 }
 
 model Session {
@@ -97,6 +103,7 @@ model Campus {
   classrooms Classroom[]
   inquiries Inquiry[]
   scopes    StaffScope[]
+  admittedStudents User[]
 }
 
 model StaffScope {
@@ -105,6 +112,21 @@ model StaffScope {
   user     User   @relation(fields: [userId], references: [id])
   campus   Campus @relation(fields: [campusId], references: [id])
   @@id([userId, campusId])
+}
+
+model StudentProfileRevision {
+  id        Int @id @default(autoincrement())
+  studentId String @db.Char(36)
+  student   User @relation("StudentProfileRevisionSubject", fields: [studentId], references: [id], onDelete: Cascade)
+  actorId   String? @db.Char(36)
+  actor     User? @relation("StudentProfileRevisionActor", fields: [actorId], references: [id], onDelete: SetNull)
+  reason    String @db.VarChar(300)
+  before    Json
+  after     Json
+  createdAt DateTime @default(now())
+
+  @@index([studentId, createdAt])
+  @@index([actorId])
 }
 
 model Cycle {
@@ -254,6 +276,7 @@ model Enrollment {
   state     EnrollmentState @default(RESERVADA)
   createdAt DateTime @default(now())
   expiresAt DateTime
+  cancelledAt DateTime?
   termsVersion String
   requestKey String @db.VarChar(80)
   requestHash String @db.Char(64)

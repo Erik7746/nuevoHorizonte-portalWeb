@@ -24,6 +24,7 @@ import {
 } from "./api.js";
 import { Field, Loading, Notice, PageIntro } from "./layout.jsx";
 import { AcademicCoordinator } from "./academic.jsx";
+import { AdminEnrollments, AdminStudents } from "./admin-admissions.jsx";
 import { StudentAttendance, TeacherAttendance } from "./attendance.jsx";
 import { CashDesk } from "./cash.jsx";
 import { GroupStudents } from "./group-students.jsx";
@@ -53,6 +54,12 @@ export function Private() {
     return <Navigate replace to={panel(user.role)} />;
   const attendancePage = pathname.endsWith("/asistencia");
   const canSeeAttendance = user.role === "ESTUDIANTE" || user.role === "DOCENTE";
+  const canManageAdmissions = ["ADMINISTRADOR", "PERSONAL_ADMINISTRATIVO"].includes(user.role);
+  const admissionsSection = pathname.match(/^\/gestion\/(estudiantes|matriculas)(?:\/|$)/)?.[1];
+  if (admissionsSection && !canManageAdmissions)
+    return <Navigate replace to={panel(user.role)} />;
+  const admissionsPanel = admissionsSection === "estudiantes" ? <AdminStudents /> :
+    admissionsSection === "matriculas" ? <AdminEnrollments /> : null;
   async function logout() {
     try {
       await api("/auth/sesion", { method: "DELETE" });
@@ -63,7 +70,7 @@ export function Private() {
   }
   return (
     <>
-      {!attendancePage && (
+      {!attendancePage && !admissionsSection && (
         <PageIntro
           label={roleNames[user.role]}
           title={pathname.endsWith("/nueva") ? "Matrícula en línea" : "Hola, " + user.name}
@@ -80,13 +87,19 @@ export function Private() {
             {canSeeAttendance && (
               <Link to={panel(user.role) + "/asistencia"} aria-current={attendancePage ? "page" : undefined}>Asistencia</Link>
             )}
+            {canManageAdmissions && (
+              <>
+                <Link to="/gestion/estudiantes" aria-current={admissionsSection === "estudiantes" ? "page" : undefined}>Estudiantes</Link>
+                <Link to="/gestion/matriculas" aria-current={admissionsSection === "matriculas" ? "page" : undefined}>Matrículas</Link>
+              </>
+            )}
           </nav>
           <button onClick={logout}>
             <LogOut size={15} /> Cerrar sesión
           </button>
         </div>
         {error && <Notice error>{error}</Notice>}
-        {attendancePage ? (
+        {admissionsPanel ?? (attendancePage ? (
           user.role === "DOCENTE" ? <TeacherAttendance /> : <StudentAttendance />
         ) : pathname.endsWith("/nueva") ? (
           <Wizard />
@@ -96,7 +109,7 @@ export function Private() {
           <AcademicCoordinator />
         ) : (
           <Staff user={user} />
-        )}
+        ))}
       </div>
     </>
   );

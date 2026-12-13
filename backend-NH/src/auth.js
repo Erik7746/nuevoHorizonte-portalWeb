@@ -36,6 +36,8 @@ const cookie = {
   path: "/",
 };
 const hour = 3600000;
+export const studentEmailVerificationRequired = process.env.REQUIRE_STUDENT_EMAIL_VERIFICATION !== "false";
+export const studentInvitePurpose = "student-invite";
 const policies = {
   email: {
     ttl: 24 * hour,
@@ -46,6 +48,11 @@ const policies = {
     ttl: 24 * hour,
     path: "/activar-cuenta",
     title: "Activa tu cuenta del equipo",
+  },
+  [studentInvitePurpose]: {
+    ttl: 24 * hour,
+    path: "/activar-cuenta?tipo=estudiante",
+    title: "Activa tu cuenta de estudiante",
   },
   guardian: {
     ttl: 72 * hour,
@@ -58,6 +65,15 @@ const policies = {
     title: "Restablece tu contraseña",
   },
 };
+
+export function studentAwaitingActivation(user) {
+  return user?.role === "ESTUDIANTE" && !!user?.admissionCampusId && !user.acceptedTerms && !user.verifiedAt;
+}
+
+export function hasAccountAccess(user) {
+  return Boolean(user.verifiedAt ||
+    (!studentEmailVerificationRequired && user.role === "ESTUDIANTE" && user.acceptedTerms));
+}
 
 export function requestLimit(max, windowMs) {
   const counters = new Map();
@@ -97,15 +113,18 @@ function passwordValue(value) {
 export async function deliver(user, purpose) {
   const token = randomBytes(32).toString("hex");
   const policy = policies[purpose];
-  await db.$transaction(async (tx) => {
+  const contact = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${user.id} FOR UPDATE`;
-    if (
-      purpose === "invite" &&
-      !(await tx.user.findFirst({
-        where: { id: user.id, enabled: true, verifiedAt: null },
-      }))
-    )
+    const current = await tx.user.findUnique({ where: { id: user.id } });
+    if (purpose === "invite" && (!current?.enabled || current.verifiedAt || current.role === "ESTUDIANTE"))
       fail(409, "La cuenta ya no admite invitaciones.");
+    if (purpose === studentInvitePurpose && (!current?.enabled || !studentAwaitingActivation(current)))
+      fail(409, "La cuenta ya no admite invitaciones.");
+    if (purpose === "email" && studentAwaitingActivation(current))
+      fail(409, "Utiliza la invitación de activación de estudiante.");
+    if (purpose === "guardian" && (!current?.guardianEmail || studentAwaitingActivation(current)))
+      fail(409, "La cuenta aún no admite autorización del apoderado.");
+    if (!current?.enabled) fail(409, "La cuenta ya no está disponible.");
     await tx.actionToken.deleteMany({ where: { userId: user.id, purpose } });
     await tx.actionToken.create({
       data: {
@@ -115,16 +134,17 @@ export async function deliver(user, purpose) {
         expires: new Date(Date.now() + policy.ttl),
       },
     });
+    return current;
   });
   const url = new URL(policy.path, origin);
   url.hash = new URLSearchParams({ token }).toString();
-  const recipient = purpose === "guardian" ? user.guardianEmail : user.email;
+  const recipient = purpose === "guardian" ? contact.guardianEmail : contact.email;
   const text =
     policy.title +
     " para " +
-    user.name +
+    contact.name +
     " " +
-    user.surname +
+    contact.surname +
     " en la Academia Nuevo Horizonte.\n\n" +
     url;
   if (transport) {
@@ -156,12 +176,13 @@ export async function authenticate(req, res, next) {
   }
   const session = await db.session.findUnique({
     where: { id: claims.jti },
-    include: { user: { select: { ...profileFields, enabled: true } } },
+    include: { user: { select: { ...profileFields, enabled: true, acceptedTerms: true } } },
   });
   const now = Date.now();
   if (
     !session ||
     !session.user.enabled ||
+    !hasAccountAccess(session.user) ||
     session.userId !== claims.sub ||
     +session.expires <= now ||
     +session.lastSeen + (session.remember ? 48 : 12) * hour <= now
@@ -172,7 +193,8 @@ export async function authenticate(req, res, next) {
       where: { id: session.id },
       data: { lastSeen: new Date() },
     });
-  req.user = session.user;
+  const { acceptedTerms, ...user } = session.user;
+  req.user = user;
   req.sessionId = session.id;
   res.set("Cache-Control", "no-store");
   next();
@@ -189,6 +211,7 @@ auth.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
+auth.get("/configuracion", (req, res) => res.json({ studentEmailVerificationRequired }));
 auth.post("/registro", requestLimit(20, hour), async (req, res) => {
   const b = req.body;
   const email = emailAddress(b.email);
@@ -225,14 +248,15 @@ auth.post("/registro", requestLimit(20, hour), async (req, res) => {
     if (err.code !== "P2002") throw err;
   }
   if (user) {
-    await deliver(user, "email");
+    if (studentEmailVerificationRequired) await deliver(user, "email");
     if (guardian.guardianEmail) await deliver(user, "guardian");
   }
   res
     .status(202)
     .json({
-      message:
-        "Revisa tu correo para activar la cuenta. Si ya tienes acceso, puedes iniciar sesión o recuperar tu contraseña.",
+      message: studentEmailVerificationRequired
+        ? "Revisa tu correo para activar la cuenta. Si ya tienes acceso, puedes iniciar sesión o recuperar tu contraseña."
+        : "Puedes iniciar sesión con tu correo o DNI y tu contraseña. Si necesitas recuperar el acceso, solicita un enlace de recuperación.",
     });
 });
 for (const [path, purpose] of Object.entries({
@@ -248,13 +272,20 @@ for (const [path, purpose] of Object.entries({
       user?.enabled &&
       ((purpose === "email" &&
         user.role === "ESTUDIANTE" &&
-        !user.verifiedAt) ||
-        (purpose === "reset" && user.verifiedAt) ||
+        !user.verifiedAt &&
+        (studentEmailVerificationRequired || studentAwaitingActivation(user))) ||
+        (purpose === "reset" && hasAccountAccess(user)) ||
         (purpose === "guardian" &&
           user.guardianEmail &&
-          !user.guardianApprovedAt))
-    )
-      await deliver(user, purpose);
+          !user.guardianApprovedAt &&
+          !studentAwaitingActivation(user)))
+    ) {
+      try {
+        await deliver(user, purpose === "email" && studentAwaitingActivation(user) ? studentInvitePurpose : purpose);
+      } catch (error) {
+        if (error.status !== 409) throw error;
+      }
+    }
     res
       .status(202)
       .json({
@@ -262,7 +293,7 @@ for (const [path, purpose] of Object.entries({
       });
   });
 }
-for (const [path, purpose] of Object.entries({
+for (const [path, requestPurpose] of Object.entries({
   "confirmar-correo": "email",
   "autorizar-apoderado": "guardian",
   "restablecer-contrasena": "reset",
@@ -270,18 +301,26 @@ for (const [path, purpose] of Object.entries({
 })) {
   auth.post("/" + path, requestLimit(35, hour), async (req, res) => {
     const digest = hash(field(req.body.token, "enlace"));
-    const passwordHash = ["reset", "invite"].includes(purpose)
+    const passwordHash = ["reset", "invite"].includes(requestPurpose)
       ? await bcrypt.hash(passwordValue(req.body.password), 12)
       : null;
-    await db.$transaction(async (tx) => {
+    const activatedStudent = await db.$transaction(async (tx) => {
       const entry = await tx.actionToken.findUnique({
         where: { digest },
-        select: { userId: true },
+        select: { userId: true, purpose: true },
       });
-      if (!entry)
+      if (!entry || (entry.purpose !== requestPurpose && !(requestPurpose === "invite" && entry.purpose === studentInvitePurpose)))
         fail(422, "El enlace venció o ya fue utilizado. Solicita uno nuevo.");
-      const { userId } = entry;
+      const { userId, purpose } = entry;
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
+      const user = await tx.user.findUnique({ where: { id: userId } });
+      if (!user?.enabled ||
+        (purpose === "invite" && (user.role === "ESTUDIANTE" || user.verifiedAt)) ||
+        (purpose === studentInvitePurpose && !studentAwaitingActivation(user)) ||
+        (purpose === "email" && studentAwaitingActivation(user)))
+        fail(422, "El enlace venció o ya fue utilizado. Solicita uno nuevo.");
+      if (purpose === studentInvitePurpose && req.body.consent !== true)
+        fail(422, "Acepta los términos y el aviso de privacidad para activar tu cuenta.");
       const changed = await tx.actionToken.updateMany({
         where: { digest, purpose, expires: { gt: new Date() }, usedAt: null },
         data: { usedAt: new Date() },
@@ -289,7 +328,9 @@ for (const [path, purpose] of Object.entries({
       if (!changed.count)
         fail(422, "El enlace venció o ya fue utilizado. Solicita uno nuevo.");
       const data =
-        purpose === "invite"
+        purpose === studentInvitePurpose
+          ? { passwordHash, verifiedAt: new Date(), acceptedTerms: "v1" }
+          : purpose === "invite"
           ? { passwordHash, verifiedAt: new Date() }
           : purpose === "reset"
             ? { passwordHash }
@@ -299,7 +340,15 @@ for (const [path, purpose] of Object.entries({
       await tx.user.update({ where: { id: userId }, data });
       if (purpose === "reset")
         await tx.session.deleteMany({ where: { userId } });
+      return purpose === studentInvitePurpose ? user : null;
     });
+    if (activatedStudent?.guardianEmail && isMinor(activatedStudent.birthday)) {
+      try {
+        await deliver(activatedStudent, "guardian");
+      } catch {
+        return res.json({ message: "Tu cuenta está activa. Solicita nuevamente la autorización del apoderado desde tu panel." });
+      }
+    }
     res.json({ message: "Los datos se actualizaron correctamente." });
   });
 }
@@ -318,7 +367,7 @@ auth.post("/sesion", requestLimit(40, hour / 4), async (req, res) => {
     !(await bcrypt.compare(req.body.password, user.passwordHash))
   )
     fail(401, "Revisa tus credenciales de acceso.");
-  if (!user.verifiedAt) fail(403, "Verifica tu correo antes de ingresar.");
+  if (!hasAccountAccess(user)) fail(403, "Verifica tu correo antes de ingresar.");
   const remember = req.body.remember === true;
   const ttl = (remember ? 168 : 24) * hour;
   const session = await db.session.create({

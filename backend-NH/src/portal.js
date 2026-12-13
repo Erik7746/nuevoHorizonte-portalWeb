@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "./db.js";
-import { authenticate, requestLimit, roles } from "./auth.js";
+import { authenticate, hasAccountAccess, requestLimit, roles } from "./auth.js";
 import { groupSchedules, schedulesOverlap } from "./scheduling.js";
 import {
   emailAddress,
@@ -247,7 +247,7 @@ portal.post("/estudiante/matriculas", async (req, res) => {
       const student = await tx.user.findUnique({ where: { id: userId } });
       if (
         !student.school ||
-        !student.verifiedAt ||
+        !hasAccountAccess(student) ||
         (isMinor(student.birthday) && !student.guardianApprovedAt)
       )
         fail(422, "Completa tu colegio y las verificaciones de tu perfil.");
@@ -310,7 +310,8 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
   await db.$transaction(async (tx) => {
     const userId = req.user.id;
     await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`;
-    await expire(tx, userId, new Date());
+    const now = new Date();
+    await expire(tx, userId, now);
     const eligible = {
       id: req.params.id,
       userId,
@@ -319,7 +320,7 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
     };
     const changed = await tx.enrollment.updateMany({
       where: eligible,
-      data: { state: "ANULADA", activePeriod: null },
+      data: { state: "ANULADA", activePeriod: null, cancelledAt: now },
     });
     if (!changed.count) fail(409, "Esta reserva ya no admite anulación.");
     await tx.payment.update({

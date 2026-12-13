@@ -77,6 +77,9 @@ test(
       });
     }
     const cookies = [];
+    const config = await call("/auth/configuracion");
+    assert.equal(config.status, 200);
+    const { studentEmailVerificationRequired } = await config.json();
     for (let i = 0; i < 2; i++) {
       const email = "qa-" + run + "-" + i + "@example.test";
       const dni = String(10000000 + Math.floor(Math.random() * 89999999));
@@ -93,30 +96,28 @@ test(
         consent: true,
       });
       assert.equal(reg.status, 202);
-      ids.push((await db.user.findUniqueOrThrow({ where: { email } })).id);
-      assert.equal(
-        (await call("/auth/sesion", { identifier: email, password })).status,
-        403,
-      );
-      let token;
-      for (const name of await readdir(".local/correo")) {
-        const file = ".local/correo/" + name;
-        const content = await readFile(file, "utf8");
-        if (content.startsWith("Para: " + email + "\n")) {
-          token = content.match(/#token=([a-f0-9]+)/)[1];
-          mails.push(file);
-          break;
+      const user = await db.user.findUniqueOrThrow({ where: { email } });
+      ids.push(user.id);
+      assert.equal(user.verifiedAt, null);
+      if (studentEmailVerificationRequired) {
+        assert.equal((await call("/auth/sesion", { identifier: email, password })).status, 403);
+        let token;
+        for (const name of await readdir(".local/correo")) {
+          const file = ".local/correo/" + name;
+          const content = await readFile(file, "utf8");
+          if (content.startsWith("Para: " + email + "\n")) {
+            token = content.match(/#token=([a-f0-9]+)/)[1];
+            mails.push(file);
+            break;
+          }
         }
+        assert.ok(token);
+        assert.equal((await call("/auth/confirmar-correo", { token })).status, 200);
+        assert.equal((await call("/auth/confirmar-correo", { token })).status, 422);
+      } else {
+        assert.equal((await call("/auth/reenviar-verificacion", { email })).status, 202);
+        assert.equal(await db.actionToken.count({ where: { userId: user.id, purpose: "email" } }), 0);
       }
-      assert.ok(token);
-      assert.equal(
-        (await call("/auth/confirmar-correo", { token })).status,
-        200,
-      );
-      assert.equal(
-        (await call("/auth/confirmar-correo", { token })).status,
-        422,
-      );
       const login = await call("/auth/sesion", { identifier: dni, password });
       assert.equal(login.status, 200);
       cookies.push(login.headers.getSetCookie()[0].split(";")[0]);

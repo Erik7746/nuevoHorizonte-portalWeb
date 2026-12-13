@@ -8,8 +8,8 @@ El portal permite consultar la oferta académica y reservar una vacante en una s
 | --- | --- |
 | Visitante | Consulta ciclos por área, sede, turno y disponibilidad. Revisa horarios y precios por ciclo, ubica las sedes y envía una consulta con número de referencia. |
 | Estudiante | Crea y verifica su cuenta, recupera el acceso, completa el colegio y obtiene autorización del apoderado si es menor. Elige ciclo, área y grupo, guarda el borrador y consulta en su panel la sede, el importe y el código para pagar su reserva en caja. Ve el motivo si se rechaza el pago y la confirmación cuando se aprueba. En **Asistencia**, consulta su calendario mensual y sus marcas por clase. |
-| Administrador | Consulta grupos y vacantes de todas las sedes, revisa consultas e invita al equipo. Puede reenviar o revocar enlaces de activación pendientes. |
-| Personal administrativo | En **Grupos y vacantes**, abre **Ver estudiantes** para consultar las matrículas confirmadas y reservas vigentes de cada grupo de sus sedes. En **Reservas y pagos en caja**, busca por código, DNI o nombre, y aprueba el cobro por el importe exacto o registra un rechazo con motivo. También consulta las solicitudes de admisión. |
+| Administrador | Consulta grupos, vacantes y solicitudes de admisión, e invita al equipo. En **Estudiantes** registra, consulta y corrige fichas. En **Matrículas** consulta el historial de cada registro de las sedes operativas. |
+| Personal administrativo | En sus sedes, gestiona fichas desde **Estudiantes** y consulta reservas, pagos e historial desde **Matrículas**. En **Reservas y pagos en caja** aprueba el cobro por el importe exacto o registra un rechazo con motivo. También consulta estudiantes por grupo y solicitudes de admisión. |
 | Coordinador académico | Crea y edita ciclos, cursos, aulas y grupos de sus sedes. Programa bloques semanales por curso y aula, asigna docentes y publica la oferta. |
 | Docente | Consulta sus bloques semanales y abre **Asistencia** para registrar presente, tardanza, ausente o justificada en sus clases. Puede corregir las marcas hasta 24 horas después de terminar la clase. |
 
@@ -64,6 +64,10 @@ Abre [el portal local](http://localhost:5173). Vite envía las peticiones a `/ap
 ## Cuentas y correo en desarrollo
 
 El registro público crea una cuenta de Estudiante. Con `SMTP_URL` vacío y `NODE_ENV=development`, los correos de verificación, apoderado, invitación y recuperación se guardan como texto en `backend-NH/.local/correo/`. Abre el último mensaje dirigido al destinatario de prueba y sigue su enlace. Guarda este directorio únicamente en tu máquina. En producción, la API exige SMTP y un origen HTTPS.
+
+En el `.env` del backend, `REQUIRE_STUDENT_EMAIL_VERIFICATION=false` permite ingresar y reservar con una cuenta estudiantil creada por registro web aunque el correo siga pendiente. El valor predeterminado es `true`. Reinicia la API para aplicar el cambio. Las invitaciones de cuentas asistidas o internas y la autorización del apoderado conservan sus propios enlaces.
+
+En **Estudiantes → Registrar estudiante**, el personal puede dar de alta una ficha. El destinatario verifica el correo, elige su contraseña y acepta los términos desde el enlace de activación. Las correcciones de identidad quedan registradas en la ficha con motivo y responsable.
 
 Para iniciar el equipo, ejecuta este comando en `backend-NH/` con los datos del primer Administrador y abre el enlace de activación recibido. El destinatario elige su propia contraseña. Desde **Mi panel → Cuentas del equipo**, ese administrador puede invitar al resto e indicar sus sedes cuando corresponda.
 

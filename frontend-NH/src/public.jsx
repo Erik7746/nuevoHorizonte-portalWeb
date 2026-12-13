@@ -202,7 +202,7 @@ export function Home() {
           </div>
           <div className="steps">
             {[
-              ["Crea tu cuenta", "Registra tu DNI y verifica tu correo."],
+              ["Crea tu cuenta", "Registra tu DNI y crea tu contraseña."],
               ["Elige ciclo y área", "Encuentra el programa para tu carrera."],
               ["Selecciona tu grupo", "Revisa los turnos y las vacantes."],
               ["Reserva tu vacante", "Confirma tu grupo y revisa el importe."],
@@ -422,6 +422,7 @@ export function Catalog() {
 }
 export function Detail() {
   const { slug } = useParams();
+  const { data: settings } = useResource("/auth/configuracion");
   const { data: c, error } = useResource(
     "/publico/ciclos/" + encodeURIComponent(slug),
     0,
@@ -506,8 +507,7 @@ export function Detail() {
           </div>
           <h3>Requisitos</h3>
           <p>
-            DNI, correo verificado y datos de colegio. Para menores de edad se
-            requiere autorización del apoderado.
+            DNI{settings?.studentEmailVerificationRequired ? ", correo verificado" : ""} y datos de colegio. Para menores de edad se requiere autorización del apoderado.
           </p>
           {c.status === "Matrícula abierta" ? (
             <Link
