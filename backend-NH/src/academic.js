@@ -652,11 +652,12 @@ async function saveGroup(tx, campusIds, input, id) {
     untilMin: first.untilMin,
   });
   const include = { schedules: { orderBy: { id: "asc" } } };
+  const changedBlocks = changedResources || blocks.some((block, index) => block.courseId !== previous.schedules[index].courseId);
+  if (changedBlocks) data.scheduleChangedAt = new Date();
   if (!previous) {
     return tx.studyGroup.create({ data: { ...data, schedules: { create: schedules } }, include });
   }
-  if (changedResources || blocks.some((block, index) => block.courseId !== previous.schedules[index].courseId))
-    data.schedules = { deleteMany: {}, create: schedules };
+  if (changedBlocks) data.schedules = { deleteMany: {}, create: schedules };
   return tx.studyGroup.update({ where: { id }, data, include });
 }
 

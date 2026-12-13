@@ -33,7 +33,7 @@ function Pages() {
         ].map((route) => (
           <Route key={route} path={route} element={<Account key={route} />} />
         ))}
-        {["estudiante", "estudiante/matricula/nueva", "gestion", "docente"].map(
+        {["estudiante", "estudiante/matricula/nueva", "estudiante/asistencia", "gestion", "docente", "docente/asistencia"].map(
           (route) => (
             <Route key={route} path={route} element={<Private key={route} />} />
           ),

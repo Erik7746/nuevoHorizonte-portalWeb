@@ -4,6 +4,15 @@
   --color-ink: #0e1f47;
   --color-academy: #214bd3;
 }
+.private-toolbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.private-toolbar-links [aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 :root {
   font-family: var(--font-sans);
   color: #12203a;

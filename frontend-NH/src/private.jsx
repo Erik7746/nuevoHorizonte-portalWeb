@@ -24,6 +24,7 @@ import {
 } from "./api.js";
 import { Field, Loading, Notice, PageIntro } from "./layout.jsx";
 import { AcademicCoordinator } from "./academic.jsx";
+import { StudentAttendance, TeacherAttendance } from "./attendance.jsx";
 import { CashDesk } from "./cash.jsx";
 import { GroupStudents } from "./group-students.jsx";
 
@@ -50,6 +51,8 @@ export function Private() {
     pathname !== panel(user.role)
   )
     return <Navigate replace to={panel(user.role)} />;
+  const attendancePage = pathname.endsWith("/asistencia");
+  const canSeeAttendance = user.role === "ESTUDIANTE" || user.role === "DOCENTE";
   async function logout() {
     try {
       await api("/auth/sesion", { method: "DELETE" });
@@ -60,27 +63,32 @@ export function Private() {
   }
   return (
     <>
-      <PageIntro
-        label={roleNames[user.role]}
-        title={
-          pathname.endsWith("/nueva")
-            ? "Matrícula en línea"
-            : "Hola, " + user.name
-        }
-      >
-        {pathname.endsWith("/nueva")
-          ? "Elige tu ciclo, prepara tu horario y reserva tu vacante."
-          : "Intranet de la Academia Nuevo Horizonte"}
-      </PageIntro>
+      {!attendancePage && (
+        <PageIntro
+          label={roleNames[user.role]}
+          title={pathname.endsWith("/nueva") ? "Matrícula en línea" : "Hola, " + user.name}
+        >
+          {pathname.endsWith("/nueva")
+            ? "Elige tu ciclo, prepara tu horario y reserva tu vacante."
+            : "Intranet de la Academia Nuevo Horizonte"}
+        </PageIntro>
+      )}
       <div className="wrap section">
         <div className="toolbar">
-          <Link to={panel(user.role)}>Mi panel</Link>
+          <nav aria-label="Mi intranet" className="private-toolbar-links">
+            <Link to={panel(user.role)} aria-current={pathname === panel(user.role) ? "page" : undefined}>Mi panel</Link>
+            {canSeeAttendance && (
+              <Link to={panel(user.role) + "/asistencia"} aria-current={attendancePage ? "page" : undefined}>Asistencia</Link>
+            )}
+          </nav>
           <button onClick={logout}>
             <LogOut size={15} /> Cerrar sesión
           </button>
         </div>
         {error && <Notice error>{error}</Notice>}
-        {pathname.endsWith("/nueva") ? (
+        {attendancePage ? (
+          user.role === "DOCENTE" ? <TeacherAttendance /> : <StudentAttendance />
+        ) : pathname.endsWith("/nueva") ? (
           <Wizard />
         ) : user.role === "ESTUDIANTE" ? (
           <Student user={user} refresh={() => setRevision((v) => v + 1)} />
@@ -523,6 +531,7 @@ function Staff({ user }) {
           {teacher ? <CalendarDays /> : <UsersRound />}{" "}
           {teacher ? "Mi horario" : "Grupos y vacantes"}
         </h2>
+        {teacher && <Link className="btn blue small" to="/docente/asistencia">Registrar asistencia</Link>}
         {!groups.length && <p>Todavía no hay grupos asignados.</p>}
         {groups.map((g) => {
           const expanded = openGroup === g.id;

@@ -10,7 +10,7 @@ import { api, panel } from "./api.js";
 import { Field, Notice } from "./layout.jsx";
 
 function returnPath(value) {
-  return /^\/estudiante(?:[/?]|$)/.test(value || "") ? value : "";
+  return /^(?:\/estudiante(?:[/?]|$)|\/docente\/asistencia(?:\?|$))/.test(value || "") ? value : "";
 }
 export function Account() {
   const { pathname, hash } = useLocation();
@@ -61,7 +61,9 @@ export function Account() {
           body: { ...b, remember: b.remember === "on" },
         });
         sessionStorage.removeItem("nh-return");
-        navigate(user.role === "ESTUDIANTE" && next ? next : panel(user.role), {
+        const home = panel(user.role);
+        const destination = next.split("?")[0];
+        navigate(destination === home || destination.startsWith(home + "/") ? next : home, {
           replace: true,
         });
       } else {
