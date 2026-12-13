@@ -82,6 +82,7 @@ model Campus {
   address   String
   hours     String
   main      Boolean @default(false)
+  active    Boolean @default(true)
   groups    StudyGroup[]
   cycles    Cycle[]
   courses   Course[]

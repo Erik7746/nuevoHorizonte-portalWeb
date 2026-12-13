@@ -18,7 +18,7 @@ academic.use(authenticate, roles("COORDINADOR_ACADEMICO"));
 
 async function campusScope(client, userId) {
   const scopes = await client.staffScope.findMany({
-    where: { userId },
+    where: { userId, campus: { active: true } },
     select: { campusId: true },
   });
   return scopes.map(({ campusId }) => campusId);
@@ -121,14 +121,21 @@ function scopesGroup(cycle, campusId) {
   return cycle.campusId === campusId || cycle.groups.some((group) => group.campusId === campusId);
 }
 
+function responsibleCampus(cycle) {
+  if (cycle.campusId) return cycle.campusId;
+  const groupCampuses = new Set(cycle.groups.map(({ campusId }) => campusId));
+  return groupCampuses.size === 1 ? groupCampuses.values().next().value : null;
+}
+
 function editableCycle(cycle, campuses) {
-  return campuses.includes(cycle.campusId) &&
+  return campuses.includes(responsibleCampus(cycle)) &&
     cycle.groups.every((group) => campuses.includes(group.campusId));
 }
 
+const operationalCycleGroups = { where: { campus: { active: true } }, select: { campusId: true } };
 const visibleCycle = {
-  groups: { select: { campusId: true } },
-  courseLinks: { select: { courseId: true } },
+  groups: operationalCycleGroups,
+  courseLinks: { select: { courseId: true, course: { select: { campusId: true } } } },
 };
 
 academic.get("/", async (req, res) => {
@@ -230,6 +237,7 @@ function sameRoom(a, first, b, second) {
 
 async function schedulingGroups(tx) {
   return tx.studyGroup.findMany({
+    where: { campus: { active: true } },
     include: {
       cycle: { select: { name: true, start: true, end: true, published: true } },
       schedules: groupSchedules,
@@ -299,6 +307,7 @@ async function checkStudentTimes(tx, affected, groups) {
     for (const otherId of entriesByStudent.get(userId)) {
       if (otherId === groupId) continue;
       const other = groupById.get(otherId);
+      if (!other) continue;
       if (blocksOf(group).some((a) => blocksOf(other).some((b) => schedulesOverlap(a, group.cycle, b, other.cycle))))
         fail(409, "El cambio de horario se cruza con otra matrícula vigente de un estudiante.");
     }
@@ -344,7 +353,7 @@ academic.post("/ciclos", async (req, res) => {
 });
 
 academic.patch("/ciclos/:id", async (req, res) => {
-  const { courseIds, ...data } = cycleData(req.body ?? {});
+  const { courseIds, campusId, ...data } = cycleData(req.body ?? {});
   const saved = await academicWrite(req, async (tx, campusIds) => {
     const current = await tx.cycle.findFirst({
       where: { slug: req.params.id },
@@ -354,10 +363,12 @@ academic.patch("/ciclos/:id", async (req, res) => {
       fail(404, "Ciclo no encontrado.");
     if (!editableCycle(current, campusIds))
       fail(403, "Los datos comunes de este ciclo son de solo lectura para tu cuenta.");
-    if (current.slug !== data.slug || current.campusId !== data.campusId)
+    if (current.slug !== data.slug || responsibleCampus(current) !== campusId)
       fail(422, "El identificador y la sede del ciclo se conservan al editarlo.");
-    const courses = await cycleCourses(tx, data.campusId, courseIds, data.published);
-    const removedIds = current.courseLinks.map(({ courseId }) => courseId).filter((id) => !courseIds.includes(id));
+    const courses = await cycleCourses(tx, campusId, courseIds, data.published);
+    const removedIds = current.courseLinks
+      .filter(({ course, courseId }) => course.campusId === campusId && !courseIds.includes(courseId))
+      .map(({ courseId }) => courseId);
     if (removedIds.length && await tx.scheduleBlock.count({
       where: { group: { cycleId: current.slug }, courseId: { in: removedIds } },
     })) fail(409, "Cambia los horarios que usan el curso antes de quitarlo del ciclo.");
@@ -368,7 +379,7 @@ academic.patch("/ciclos/:id", async (req, res) => {
       fail(422, "Agrega al menos un grupo antes de publicar el ciclo.");
     if (data.published && affected.some((group) => group.schedules.some((block) => !block.room.active)))
       fail(422, "Para publicar el ciclo, revisa las aulas activas de sus horarios.");
-    const enrollmentScope = { groupId: { in: affected.map(({ id }) => id) } };
+    const enrollmentScope = { group: { cycleId: current.slug } };
     if (current.period !== data.period && await tx.enrollment.count({ where: enrollmentScope }))
       fail(409, "El periodo se conserva porque el ciclo tiene matrículas registradas.");
     const now = new Date();
@@ -483,13 +494,14 @@ academic.patch("/cursos/:id", async (req, res) => {
           slug: true,
           campusId: true,
           courses: true,
-          groups: { select: { campusId: true } },
-          courseLinks: { select: { course: { select: { name: true } } } },
+          groups: operationalCycleGroups,
+          courseLinks: { select: { course: { select: { name: true, campusId: true } } } },
         },
       });
       for (const cycle of cycles) {
         if (!editableCycle(cycle, campusIds)) continue;
-        const names = cycle.courseLinks.map(({ course }) => course.name);
+        const names = cycle.courseLinks.filter(({ course }) => course.campusId === current.campusId)
+          .map(({ course }) => course.name);
         const renamed = cycle.courses.map((name) => name === current.name ? data.name : name);
         await tx.cycle.update({ where: { slug: cycle.slug }, data: { courses: [...new Set([...renamed, ...names])] } });
       }

@@ -135,14 +135,16 @@ export function AcademicCoordinator() {
     <section className="card academic-panel">
       <div className="academic-heading">
         <h2>Gestión académica</h2>
-        <Field label="Sede">
-          <select value={campus.id} disabled={busy} onChange={(event) => {
-            setCampusId(event.target.value);
-            closeEditor();
-          }}>
-            {data.campuses.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
-          </select>
-        </Field>
+        {data.campuses.length === 1 ? <p>{campus.name}</p> : (
+          <Field label="Sede">
+            <select value={campus.id} disabled={busy} onChange={(event) => {
+              setCampusId(event.target.value);
+              closeEditor();
+            }}>
+              {data.campuses.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
+            </select>
+          </Field>
+        )}
       </div>
       <nav aria-label="Gestión académica" className="academic-sections">
         {Object.entries(sections).map(([id, item]) => (

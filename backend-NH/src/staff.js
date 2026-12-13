@@ -26,7 +26,7 @@ export async function createStaffAccount({
     );
   if (
     campuses.length &&
-    (await db.campus.count({ where: { id: { in: campuses } } })) !==
+    (await db.campus.count({ where: { id: { in: campuses }, active: true } })) !==
       campuses.length
   )
     fail(422, "Alguna sede ya no está disponible.");

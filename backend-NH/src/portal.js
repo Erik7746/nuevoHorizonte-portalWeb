@@ -17,6 +17,8 @@ const occupancy = (now) => ({
   OR: [{ state: "CONFIRMADA" }, { state: "RESERVADA", expiresAt: { gt: now } }],
 });
 const capacity = (group) => Math.min(group.capacity, group.roomCapacity);
+const activeCampus = { active: true };
+const activeGroup = { campus: activeCampus };
 const visibleSchedules = {
   orderBy: [{ fromMin: "asc" }, { id: "asc" }],
   select: {
@@ -33,10 +35,11 @@ async function cycles(where = {}) {
   const todayInLima = new Date(now.getTime() - 5 * 3600000);
   todayInLima.setUTCHours(0, 0, 0, 0);
   const items = await db.cycle.findMany({
-    where: { published: true, end: { gte: todayInLima }, ...where },
+    where: { published: true, end: { gte: todayInLima }, groups: { some: activeGroup }, ...where },
     orderBy: { rank: "asc" },
     include: {
       groups: {
+        where: activeGroup,
         include: {
           campus: true,
           schedules: visibleSchedules,
@@ -67,7 +70,7 @@ async function cycles(where = {}) {
 portal.get("/publico/inicio", async (req, res) =>
   res.json({
     cycles: await cycles(),
-    campuses: await db.campus.findMany({ orderBy: { main: "desc" } }),
+    campuses: await db.campus.findMany({ where: activeCampus, orderBy: { main: "desc" } }),
   }),
 );
 portal.get("/publico/ciclos", async (req, res) => res.json(await cycles()));
@@ -77,7 +80,7 @@ portal.get("/publico/ciclos/:slug", async (req, res) => {
   res.json(cycle);
 });
 portal.get("/publico/sedes", async (req, res) =>
-  res.json(await db.campus.findMany({ orderBy: { main: "desc" } })),
+  res.json(await db.campus.findMany({ where: activeCampus, orderBy: { main: "desc" } })),
 );
 portal.post(
   "/publico/consultas",
@@ -85,14 +88,14 @@ portal.post(
   async (req, res) => {
     const b = req.body;
     const campus = await db.campus.findFirst({
-      where: b.campusId ? { id: field(b.campusId, "sede") } : { main: true },
+      where: { ...activeCampus, ...(b.campusId ? { id: field(b.campusId, "sede") } : { main: true }) },
     });
     if (!campus || b.consent !== true)
       fail(422, "Revisa la sede y la autorización de contacto.");
     if (
       b.cycle &&
       !(await db.cycle.findFirst({
-        where: { slug: field(b.cycle, "ciclo"), published: true },
+        where: { slug: field(b.cycle, "ciclo"), published: true, groups: { some: activeGroup } },
       }))
     )
       fail(422, "Ciclo no disponible.");
@@ -189,8 +192,8 @@ portal.put("/estudiante/matricula/borrador", async (req, res) => {
   const period = choice.period,
     userId = req.user.id;
   const cycle = await db.cycle.findFirst({
-    where: { slug: choice.cycle, published: true, period },
-    include: { groups: true },
+    where: { slug: choice.cycle, published: true, period, groups: { some: activeGroup } },
+    include: { groups: { where: activeGroup } },
   });
   if (
     !cycle ||
@@ -251,11 +254,12 @@ portal.post("/estudiante/matriculas", async (req, res) => {
       await tx.$queryRaw`SELECT id FROM StudyGroup WHERE id = ${choice.groupId} FOR UPDATE`;
       const group = await tx.studyGroup.findUnique({
         where: { id: choice.groupId },
-        include: { cycle: true, schedules: true },
+        include: { cycle: true, schedules: true, campus: { select: { active: true } } },
       });
       const c = group?.cycle;
       if (
         !c?.published ||
+        !group.campus.active ||
         c.period !== choice.period ||
         c.slug !== choice.cycle ||
         !c.areas.includes(choice.area) ||
@@ -327,7 +331,7 @@ portal.post("/estudiante/matriculas/:id/anulaciones", async (req, res) => {
 });
 
 function assignedCampus(staffId) {
-  return { scopes: { some: { userId: staffId } } };
+  return { ...activeCampus, scopes: { some: { userId: staffId } } };
 }
 
 function cashScope(staffId) {
@@ -473,16 +477,7 @@ portal.get(
   authenticate,
   roles("ADMINISTRADOR", "PERSONAL_ADMINISTRATIVO", "COORDINADOR_ACADEMICO"),
   async (req, res) => {
-    const scope =
-      req.user.role === "ADMINISTRADOR"
-        ? {}
-        : {
-            campusId: {
-              in: (
-                await db.staffScope.findMany({ where: { userId: req.user.id } })
-              ).map((s) => s.campusId),
-            },
-          };
+    const scope = req.user.role === "ADMINISTRADOR" ? activeGroup : { campus: assignedCampus(req.user.id) };
     const groups = await db.studyGroup.findMany({
       where: scope,
       include: {
@@ -511,6 +506,7 @@ portal.get(
     const teacherId = req.user.id;
     const groups = await db.studyGroup.findMany({
       where: {
+        ...activeGroup,
         OR: [
           { schedules: { some: { teacherId } } },
           { teacherId, schedules: { none: {} } },

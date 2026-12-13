@@ -74,7 +74,7 @@ try {
     await db.campus.upsert({
       where: { id },
       update: {},
-      create: { id, name, address, hours, main: id === "central" },
+      create: { id, name, address, hours, main: id === "central", active: id === "central" },
     });
   }
   for (const [rank, row] of cycles.entries()) {

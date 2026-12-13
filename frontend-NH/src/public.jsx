@@ -236,8 +236,7 @@ export function Home() {
         </div>
       </section>
       <section className="wrap section sites-block">
-        <div className="kicker">Nuestras sedes</div>
-        <h2>Conoce nuestras sedes</h2>
+        <h2>{data?.campuses.length === 1 ? "Conoce nuestra sede" : "Conoce nuestras sedes"}</h2>
         <CampusCards campuses={data?.campuses || []} />
       </section>
     </>
@@ -269,8 +268,8 @@ export function Campuses() {
   const { data, error } = useResource("/publico/sedes");
   return (
     <>
-      <PageIntro label="Academia" title="Nuestras sedes">
-        Estudia cerca de casa. Consulta la oferta disponible en cada sede.
+      <PageIntro label="Academia" title={data?.length === 1 ? "Nuestra sede" : "Nuestras sedes"}>
+        Consulta los horarios de atención y la oferta académica.
       </PageIntro>
       {data ? (
         <section className="wrap section">
@@ -286,6 +285,7 @@ export function Catalog() {
   const { data, error } = useResource("/publico/inicio", 0, 30000);
   const [params, setParams] = useSearchParams();
   const value = (k) => params.get(k) || "";
+  const selectedCampus = data?.campuses.find(({ id }) => id === value("sede"));
   function change(k, v) {
     const copy = new URLSearchParams(params);
     if (v) copy.set(k, v);
@@ -294,7 +294,7 @@ export function Catalog() {
   }
   const filters = data
     ? [
-        ["sede", "Sede", data.campuses.map((s) => [s.id, s.name])],
+        ...(data.campuses.length > 1 ? [["sede", "Sede", data.campuses.map((s) => [s.id, s.name])]] : []),
         [
           "area",
           "Área",
@@ -343,7 +343,7 @@ export function Catalog() {
           c.universities.includes(value("universidad"))) &&
         c.groups.some(
           (g) =>
-            (!value("sede") || g.campusId === value("sede")) &&
+            (!selectedCampus || g.campusId === selectedCampus.id) &&
             (!value("turno") || g.shift === value("turno")) &&
             (!value("vacantes") ||
               (g.available > 0 && c.status === "Matrícula abierta")),

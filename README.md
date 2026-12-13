@@ -15,7 +15,7 @@ El portal permite consultar la oferta académica y reservar una vacante en una s
 
 Las reservas duran hasta 48 horas y vencen antes si cierra la admisión del ciclo. La reserva genera un derecho de matrícula pendiente en soles que se paga presencialmente en la sede del grupo. La aprobación en caja confirma la matrícula. Si se rechaza un pago, el estudiante puede corregirlo antes de que venza la reserva. Otros medios de pago, las constancias, la asistencia y los reportes corresponden a entregas posteriores.
 
-En **Gestión académica**, selecciona una sede, registra cursos y aulas, crea un ciclo como borrador y agrega sus grupos. Cada bloque indica curso, aula, días, horas y docente asignado. Luego puedes publicar el ciclo desde su ficha. Los ciclos compartidos sin sede responsable muestran sus datos generales en modo de solo lectura, y cada coordinador gestiona los grupos de sus sedes. Los grupos que ya existían conservan su horario general hasta que se guardan sus bloques.
+La **Sede Central** es la única sede operativa por ahora. Juliaca y Bellavista conservan sus registros con `Campus.active = false`. En **Gestión académica**, registra cursos y aulas, crea un ciclo como borrador y agrega sus grupos antes de publicarlo. Coordinación puede editar los datos de un ciclo sin sede responsable cuando sus grupos operativos pertenecen a una sola sede de su ámbito. Los grupos que ya existían conservan su horario general hasta que se guardan sus bloques.
 
 ## Requisitos
 
@@ -43,7 +43,7 @@ npm run db:seed
 npm run dev
 ```
 
-La semilla carga cuatro ciclos, tres sedes y doce grupos de ejemplo. Sus precios, horarios, direcciones y cupos sirven para probar el recorrido. Las ejecuciones posteriores conservan los registros existentes. Prisma usa el proveedor `mysql` y el adaptador `@prisma/adapter-mariadb`. Express comprueba la conexión en `GET /api/v1/health`.
+La semilla carga cuatro ciclos, una sede operativa y dos inactivas, con doce grupos de ejemplo en total. Sus precios, horarios, direcciones y cupos sirven para probar el recorrido. Las ejecuciones posteriores conservan los registros existentes. Prisma usa el proveedor `mysql` y el adaptador `@prisma/adapter-mariadb`. Express comprueba la conexión en `GET /api/v1/health`.
 
 ### MariaDB del equipo
 

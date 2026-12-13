@@ -340,5 +340,31 @@ test(
     const stillContiguous = afterRejectedEdit.groups.find(({ id }) => id === overlappingGroup.id);
     assert.ok(stillContiguous.schedules.some(({ fromMin }) => fromMin === 660));
     assert.equal(stillContiguous.available, overlappingGroupBody.capacity - 1);
+
+    const sharedGroup = await db.studyGroup.create({ data: {
+      campusId: otherCampusId, cycleId: slug, name: "Grupo histórico QA", shift: "Mañana",
+      room: remoteRoom.name, days: [5], fromMin: 480, untilMin: 540, capacity: 20, roomCapacity: 25,
+    } });
+    await db.cycle.update({
+      where: { slug },
+      data: { campusId: null, courseLinks: { create: { courseId: remoteCourse.id } } },
+    });
+    const updatedCycle = { ...cycleBody, name: "Ciclo de una sede operativa QA", published: true };
+    await expect(403, "PATCH", `${academic}/ciclos/${slug}`, token, updatedCycle);
+
+    await db.campus.update({ where: { id: otherCampusId }, data: { active: false } });
+    const publicCampuses = await expect(200, "GET", "/publico/sedes");
+    assert.ok(publicCampuses.every(({ id }) => id !== otherCampusId));
+    const publicCycle = await expect(200, "GET", "/publico/ciclos/" + slug);
+    assert.ok(publicCycle.groups.every(({ campusId: site }) => site === campusId));
+    const inactiveSelection = await reserve(cycleBody, sharedGroup.id);
+    assert.equal(inactiveSelection.status, 409);
+    assert.match(inactiveSelection.data.message, /ya no admite reservas/);
+    const singleCampus = await expect(200, "GET", academic, token);
+    assert.ok(singleCampus.cycles.find(({ slug: id }) => id === slug)?.editable);
+    const parkedCampus = await expect(200, "GET", academic, otherToken);
+    assert.deepEqual(parkedCampus.campuses, []);
+    await expect(200, "PATCH", `${academic}/ciclos/${slug}`, token, updatedCycle);
+    assert.ok(await db.cycleCourse.findUnique({ where: { cycleId_courseId: { cycleId: slug, courseId: remoteCourse.id } } }));
   },
 );
