@@ -11,6 +11,7 @@ import { db } from "./db.js";
 
 const app = express();
 app.disable("x-powered-by");
+if (process.env.TRUST_PROXY === "loopback") app.set("trust proxy", "loopback");
 app.use(express.json({ limit: "32kb" }), cookieParser());
 app.use("/api/v1", (req, res, next) => {
   res.set("X-Content-Type-Options", "nosniff");
